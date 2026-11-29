@@ -1,0 +1,53 @@
+{
+  "name": "streampulse-desktop",
+  "version": "2.0.1",
+  "description": "StreamPulse Desktop (exe版) v2 - 盛り上がり可視化・切り抜きマーカー・透過オーバーレイ・WordParty・翻訳・SE・外部ツール連携",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64"
+  },
+  "build": {
+    "publish": {
+  "provider": "github",
+  "owner": "StreamPulse11",
+  "repo": "StreamPulse"
+},
+    "appId": "jp.streampulse.desktop",
+    "productName": "StreamPulse",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^32.3.3",
+    "electron-builder": "^25.0.0"
+  },
+  "dependencies": {
+    "youtube-chat": "^2.2.0"
+  },
+  "allowScripts": {
+    "electron@32.3.3": true
+  }
+}

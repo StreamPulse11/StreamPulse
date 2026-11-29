@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>StreamPulse Transparent Comment Overlay + WordParty</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    .wrap {
+      position: relative;
+      height: 100vh;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: transparent;
+    }
+    .drag-bar {
+      -webkit-app-region: drag;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 11px;
+      color: #cbd5e1;
+      opacity: 0.25;
+      transition: opacity 0.2s;
+      z-index: 30;
+    }
+    .wrap:hover .drag-bar { opacity: 1; }
+    .no-drag { -webkit-app-region: no-drag; }
+    .pin-card {
+      display: none;
+      background: rgba(14, 165, 233, 0.82);
+      border: 1px solid rgba(186, 230, 253, 0.9);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      z-index: 20;
+    }
+    .pin-label { font-size: 11px; font-weight: 800; color: #f0f9ff; }
+    .pin-text { font-size: 16px; font-weight: 700; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.85); }
+    .stream {
+      flex: 1;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+      overflow: hidden;
+      z-index: 10;
+    }
+    .msg {
+      border-radius: 12px;
+      padding: 9px 13px;
+    }
+    body.theme-transparent-card .msg {
+      background: rgba(15, 23, 42, 0.64);
+      border-left: 4px solid #38bdf8;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    body.theme-transparent-card .msg.is-q { border-left-color: #fbbf24; }
+    body.theme-pure-text .msg {
+      background: transparent;
+      border-left: none;
+      box-shadow: none;
+      padding: 4px 8px;
+    }
+    body.theme-pure-text .text {
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 3px 8px rgba(0,0,0,0.9);
+    }
+    .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 2px; font-size: 12px; }
+    .badge { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 5px; }
+    .b-yt { background: rgba(239, 68, 68, 0.88); color: #fff; }
+    .b-tw { background: rgba(168, 85, 247, 0.88); color: #fff; }
+    .b-first { background: rgba(16, 185, 129, 0.9); color: #fff; }
+    .b-q { background: rgba(245, 158, 11, 0.92); color: #111827; }
+    .user { font-weight: 700; color: #7dd3fc; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+    .memo { font-size: 11px; padding: 1px 6px; border-radius: 5px; background: rgba(251, 191, 36, 0.25); color: #fde68a; }
+    .text { font-size: 20px; font-weight: 700; line-height: 1.4; color: #fff; word-break: break-word; text-shadow: 0 2px 6px rgba(0,0,0,0.75); }
+    .sub-trans { font-size: 14px; font-weight: 600; color: #bae6fd; margin-top: 2px; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+
+    /* WordParty Layer */
+    #wpLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 25;
+    }
+    .wp-float {
+      position: absolute;
+      bottom: -50px;
+      font-weight: 900;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85);
+      animation: wpFloatUp 2.6s ease-out forwards;
+      white-space: nowrap;
+    }
+    @keyframes wpFloatUp {
+      0% { transform: translateY(0) scale(0.85); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(-560px) scale(1.15); opacity: 0; }
+    }
+    .wp-burst {
+      position: absolute;
+      top: 38%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 38px;
+      font-weight: 900;
+      padding: 12px 24px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid currentColor;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      animation: wpBurstPop 2.2s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+      white-space: nowrap;
+    }
+    @keyframes wpBurstPop {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+      20% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+      75% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+    }
+    .wp-banner {
+      position: absolute;
+      top: 18%;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.86), transparent);
+      text-shadow: 0 3px 10px rgba(0,0,0,0.9);
+      animation: wpBannerSlide 2.4s ease-in-out forwards;
+    }
+    @keyframes wpBannerSlide {
+      0% { transform: translateX(100%); opacity: 0; }
+      18% { transform: translateX(0); opacity: 1; }
+      82% { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(-100%); opacity: 0; }
+    }
+    .mini-btn {
+      background: rgba(30, 41, 59, 0.85);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="theme-transparent-card">
+  <div id="wpLayer"></div>
+  <div class="wrap">
+    <div class="drag-bar">
+      <span>💬 StreamPulse 透過オーバーレイ + WordParty</span>
+      <button class="mini-btn no-drag" onclick="window.streamPulseAPI && window.streamPulseAPI.clearOverlay()">クリア</button>
+    </div>
+    <div id="pinBox" class="pin-card">
+      <div class="pin-label">📌 ピン留めコメント</div>
+      <div id="pinText" class="pin-text"></div>
+    </div>
+    <div id="stream" class="stream"></div>
+  </div>
+  <script>
+    let currentChats = [];
+    let currentPin = { show: false, text: "" };
+    let settings = {
+      overlayTheme: "transparent-card",
+      overlayFontSize: 20,
+      overlayMaxItems: 10,
+      overlayAutoHideSec: 0
+    };
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function spawnWordParty(ev) {
+      const layer = document.getElementById("wpLayer");
+      const effect = ev.effect || "float";
+      const color = ev.color || "#38bdf8";
+      const label = ev.label || ev.keyword || "🎉";
+      const el = document.createElement("div");
+      el.style.color = color;
+
+      if (effect === "burst") {
+        el.className = "wp-burst";
+        el.textContent = label;
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 2300);
+      } else if (effect === "banner") {
+        el.className = "wp-banner";
+        el.textContent = label;
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 2500);
+      } else {
+        const count = 4;
+        for (let i = 0; i < count; i++) {
+          const item = document.createElement("div");
+          item.className = "wp-float";
+          item.style.color = color;
+          item.style.fontSize = `${22 + (i % 3) * 8}px`;
+          item.style.left = `${10 + i * 22 + Math.floor(Math.random() * 10)}%`;
+          item.style.animationDelay = `${i * 0.14}s`;
+          item.textContent = label;
+          layer.appendChild(item);
+          setTimeout(() => item.remove(), 2900);
+        }
+      }
+    }
+
+    function render() {
+      document.body.className = "theme-" + (settings.overlayTheme || "transparent-card");
+      const pinBox = document.getElementById("pinBox");
+      const pinText = document.getElementById("pinText");
+      if (currentPin.show && currentPin.text) {
+        pinBox.style.display = "block";
+        pinText.textContent = currentPin.text;
+      } else {
+        pinBox.style.display = "none";
+        pinText.textContent = "";
+      }
+
+      const now = Date.now();
+      const autoHideMs = (parseInt(settings.overlayAutoHideSec, 10) || 0) * 1000;
+      const visibleChats = currentChats.filter((c) => {
+        if (!autoHideMs) return true;
+        return (now - (c.receivedAt || now)) <= autoHideMs;
+      });
+
+      const limit = parseInt(settings.overlayMaxItems, 10) || 10;
+      const fontSize = parseInt(settings.overlayFontSize, 10) || 20;
+      const streamEl = document.getElementById("stream");
+
+      streamEl.innerHTML = visibleChats.slice(0, limit).map((c) => {
+        const platBadge = c.platform === "tw"
+          ? `<span class="badge b-tw">TW</span>`
+          : `<span class="badge b-yt">YT</span>`;
+        const firstBadge = c.isFirst ? `<span class="badge b-first">初見</span>` : "";
+        const qBadge = c.isQuestion ? `<span class="badge b-q">質問</span>` : "";
+        const memoBadge = c.memo ? `<span class="memo">${escapeHtml(c.memo)}</span>` : "";
+        const transHtml = c.translated ? `<div class="sub-trans">🌐 ${escapeHtml(c.translated)}</div>` : "";
+        return `
+          <div class="msg ${c.isQuestion ? "is-q" : ""}">
+            <div class="meta">
+              ${platBadge}${firstBadge}${qBadge}
+              <span class="user">${escapeHtml(c.user)}</span>${memoBadge}
+            </div>
+            <div class="text" style="font-size:${fontSize}px;">${escapeHtml(c.text)}</div>
+            ${transHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (window.streamPulseAPI) {
+      window.streamPulseAPI.onSyncPayload((payload) => {
+        if (payload.overlayChats) currentChats = payload.overlayChats;
+        if (payload.pin) currentPin = payload.pin;
+        if (payload.settings) settings = { ...settings, ...payload.settings };
+        render();
+      });
+      window.streamPulseAPI.onWordPartyTrigger((ev) => spawnWordParty(ev));
+    }
+
+    setInterval(() => {
+      if ((parseInt(settings.overlayAutoHideSec, 10) || 0) > 0) {
+        render();
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
