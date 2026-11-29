@@ -1166,6 +1166,11 @@
       secondsElapsed = 0; // 接続し直したらタイマーも0から数え直す
       btn.textContent = "接続中... コメントストリーム同期中";
       setTimeout(() => {
+        // URL未入力・形式不正のときはダッシュボードを開かない（LIVE表示・タイマーも始まらない）
+        if (typeof window.spIsConnectTargetValid === "function" && !window.spIsConnectTargetValid()) {
+          btn.textContent = "配信サイトに接続してダッシュボードを開く →";
+          return;
+        }
         document.getElementById("connectView").classList.add("hidden");
         const badge = document.getElementById("connectedPlatformBadge");
         if (badge) badge.textContent = selectedPlatform;
@@ -3824,6 +3829,7 @@
     spSetCheck("title", (document.getElementById("streamTitleInput")?.value || "").trim().length > 0);
 
     document.getElementById("btnStartConnect")?.addEventListener("click", () => {
+      if (typeof window.spIsConnectTargetValid === "function" && !window.spIsConnectTargetValid()) return;
       spSessionStart();
     });
 
@@ -3898,7 +3904,8 @@
       const uEl = line.querySelector(".u");
       if (uEl) uEl.before(badge);
       else line.prepend(badge);
-      setTip(`👋 ${user} さんが初見です！名前を呼んで挨拶すると、定着しやすくなります。`);
+      // ヒントは実配信のチャットだけ（デモの疑似チャットでは出さない）
+      if (window.spUseRealChat === true) setTip(`👋 ${user} さんが初見です！名前を呼んで挨拶すると、定着しやすくなります。`);
     }
     function spFlagSpam(line, user, reasons) {
       spSession.spamFlagged++;
@@ -3917,7 +3924,7 @@
         spSession.spamHidden++;
       });
       line.append(label, hideBtn);
-      setTip(`🛡️ ${user} さんのコメントをスパムの可能性ありとしてマークしました。問題なければ「非表示」で消せます。`);
+      if (window.spUseRealChat === true) setTip(`🛡️ ${user} さんのコメントをスパムの可能性ありとしてマークしました。問題なければ「非表示」で消せます。`);
     }
     function spProcessChatLine(line) {
       if (!line || line.nodeType !== 1 || line.tagName !== "DIV") return;
@@ -3943,14 +3950,15 @@
       if (spSession.startAt) spMarkFirstTimer(line, user);
       // スパム検出は実際の配信チャット（pushPlatformChatMessage経由）にだけ適用し、デモの疑似チャットは対象外にする
       // 「スパム検出」がOFFのときは検出しない
-      if (line.dataset.platform && document.getElementById("cfgAntiSpam")?.checked !== false) {
+      // （platformバッジ付与が疑似チャットにもdataset.platformを付けるため、spUseRealChatでも絞る）
+      if (window.spUseRealChat === true && line.dataset.platform && document.getElementById("cfgAntiSpam")?.checked !== false) {
         const reasons = spCheckSpam(user, text);
         if (reasons.length) {
           const ngAutoHide = document.getElementById("cfgNgAutoHide")?.checked === true;
           if (ngAutoHide && reasons.includes("NGワード")) {
             line.remove();
             spSession.spamHidden++;
-            setTip(`🛡️ ${user} さんのコメントをNGワードのため自動で非表示にしました。`);
+            if (window.spUseRealChat === true) setTip(`🛡️ ${user} さんのコメントをNGワードのため自動で非表示にしました。`);
           } else {
             spFlagSpam(line, user, reasons);
           }
@@ -4719,7 +4727,21 @@
       if (badge) badge.textContent = currentPlatform();
       if (typeof resizeCanvas === "function") resizeCanvas();
     }
+    // 接続先の妥当性：DemoはURL不要。Twitch/YouTubeはURL（チャンネル名・動画ID）が必須。
+    function spConnectTargetValid() {
+      var plat = currentPlatform();
+      if (plat === "Demo") return true;
+      if (plat === "Twitch") return !!parseTwitchChannel(currentUrl());
+      return !!parseYoutubeVideoId(currentUrl());
+    }
+    window.spIsConnectTargetValid = spConnectTargetValid;
     function spStartConnections() {
+      // URL未入力・形式不正のときは接続しない（ダッシュボードを開かず、LIVE・タイマー・OBSも始めない）
+      if (!spConnectTargetValid()) {
+        var badPlat = currentPlatform();
+        toast(badPlat === "Twitch" ? "Twitchのチャンネル名（またはURL）を入力してください" : "YouTubeの配信URLまたは動画IDを正しく入力してください");
+        return false;
+      }
       twitchStop(); ytStop(); ytKeylessStop(); obsStop();
       if (typeof window.spSessionStart === "function") window.spSessionStart();
       window.spUseRealChat = false;
@@ -4733,6 +4755,9 @@
         var qEl = $("queueList"); if (qEl) qEl.innerHTML = "";
         var chEl = $("chapterBody"); if (chEl) chEl.innerHTML = "";
       }
+      // コツのパネルも毎回リセットする（デモのヒントが実配信に残らないように）
+      var tipsEl = $("tipsBody");
+      if (tipsEl) tipsEl.innerHTML = '<p style="color:var(--text-2);">配信中の出来事に合わせて、ここにヒントを表示します。</p>';
       if (plat === "Twitch") {
         var ch = parseTwitchChannel(url);
         if (!ch) { connState.twitch = "error"; toast("Twitchのチャンネル名（またはURL）を入力してください"); }
@@ -4752,6 +4777,7 @@
       }
       if ($("optObs") && $("optObs").checked) obsConnect();
       spUpdateConnStatus();
+      return true;
     }
     function spStopConnections() {
       twitchStop(); ytStop(); ytKeylessStop(); obsStop();
@@ -4829,6 +4855,11 @@
       var p = getStoredPrefs();
       if (!p.conn || !p.conn.autoConnect) return;
       if (!p.conn.url && p.conn.platform !== "Demo") return;
+      // 保存されたURLが無効なときは自動接続しない（ダッシュボードを開かずLIVEにしない）
+      if (p.conn.platform !== "Demo") {
+        var savedOk = p.conn.platform === "Twitch" ? !!parseTwitchChannel(p.conn.url || "") : !!parseYoutubeVideoId(p.conn.url || "");
+        if (!savedOk) return;
+      }
       var cv = $("connectView");
       if (!cv || cv.classList.contains("hidden")) return;
       spOpenDashboard();

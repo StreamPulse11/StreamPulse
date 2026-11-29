@@ -1,6 +1,6 @@
 {
   "name": "streampulse-desktop",
-  "version": "2.0.1",
+  "version": "2.0.3",
   "description": "StreamPulse Desktop (exe版) v2 - 盛り上がり可視化・切り抜きマーカー・透過オーバーレイ・WordParty・翻訳・SE・外部ツール連携",
   "main": "src/main.js",
   "scripts": {
@@ -13,7 +13,17 @@
   "owner": "StreamPulse11",
   "repo": "StreamPulse"
 },
-    "appId": "jp.streampulse.desktop",
+    "extraFiles": [
+  {
+    "from": "StreamPulse_Pattern1_Standard-v12_fixed.html",
+    "to": "ブラウザ版/StreamPulse_Pattern1_Standard-v12_fixed.html"
+  },
+  {
+    "from": "StreamPulse_ブラウザ版の説明.txt",
+    "to": "ブラウザ版/StreamPulse_ブラウザ版の説明.txt"
+  }
+],
+     "appId": "jp.streampulse.desktop",
     "productName": "StreamPulse",
     "directories": {
       "output": "dist"
