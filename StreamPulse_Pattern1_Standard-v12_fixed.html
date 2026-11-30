@@ -241,6 +241,7 @@
     .b-wait { background: #272c37; border-color: #3f4756; color: #cbd5e1; }
     .b-now { background: rgba(59,130,246,0.2); border-color: rgba(59,130,246,0.5); color: #60a5fa; }
     .b-done { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.45); color: #34d399; }
+    .q-count { font-size: 11px; color: #94a3b8; font-weight: 700; white-space: nowrap; }
 
     /* 下部バー＆スイッチ */
     .b-card {
@@ -1011,15 +1012,15 @@
           </div>
         </div>
         <div class="q-list" id="queueList">
-          <div class="q-item">
+          <div class="q-item" data-sample="1">
             <div class="q-left"><div class="av" style="background:#fda4af;color:#881337;">🐱</div><div class="q-txt"><strong>@neko_stream:</strong> 好きなゲームのジャンルは何ですか？</div></div>
             <span class="badge b-wait status-toggle">未回答</span>
           </div>
-          <div class="q-item">
+          <div class="q-item" data-sample="1">
             <div class="q-left"><div class="av" style="background:#fde047;color:#713f12;">🐥</div><div class="q-txt"><strong>@tanaka_VT:</strong> 今日の配信は何時までですか？</div></div>
             <span class="badge b-now status-toggle">回答中</span>
           </div>
-          <div class="q-item">
+          <div class="q-item" data-sample="1">
             <div class="q-left"><div class="av" style="background:#93c5fd;color:#1e3a8a;">🎧</div><div class="q-txt"><strong>@gamer_x:</strong> 次回のコラボ予定は？</div></div>
             <span class="badge b-done status-toggle">済</span>
           </div>
@@ -3425,8 +3426,10 @@
           qListEl.innerHTML = qItems.map(item => {
             const txt = item.querySelector(".q-txt")?.innerHTML || item.textContent || "";
             const badge = item.querySelector(".badge")?.textContent || "";
+            const count = item.querySelector(".q-count")?.textContent || "";
             const badgeHtml = badge ? `<span style="font-size:11px;padding:2px 7px;border-radius:4px;background:rgba(34,211,238,0.16);color:#67e8f9;font-weight:700;white-space:nowrap;">${badge}</span>` : "";
-            return `<div class="cm-q-card"><div>${txt}</div>${badgeHtml}</div>`;
+            const countHtml = count ? `<span style="font-size:11px;color:#94a3b8;font-weight:700;white-space:nowrap;">${count}</span>` : "";
+            return `<div class="cm-q-card"><div>${txt}</div>${badgeHtml}${countHtml}</div>`;
           }).join("");
         }
 
@@ -3435,6 +3438,7 @@
         }
       } catch (e) {}
     }
+    window.renderCommentStageIntoMiniWin = renderCommentStageIntoMiniWin; // テスト・外部同期用に公開
 
     function bindMiniWindowControls() {
       const win = window.spCommentMiniWindow;
@@ -3926,6 +3930,142 @@
       line.append(label, hideBtn);
       if (window.spUseRealChat === true) setTip(`🛡️ ${user} さんのコメントをスパムの可能性ありとしてマークしました。問題なければ「非表示」で消せます。`);
     }
+    // ===== 質問キュー自動抽出 =====
+    // kuromojiスキルの質問判定ルール（？/か・ですか・ますか語尾/文頭近くの疑問詞/教えて系）を
+    // パターンで実装したもの。kuromoji.js本体は辞書が約18MBあり、単一HTML・オフライン動作の
+    // StreamPulseに組み込むには重すぎるため、トークナイザ自体は使わず判定ルールだけを採用している。
+    // sentimentは英語専用のため日本語チャットでは使わない。
+    // 重複はキュー内の実アイテムで判定する。同じ質問が来たら新しい行は作らず、既存アイテムの
+    // 件数バッジ（×N）を増やす。済の質問がまた来たら未回答に戻して拾い直す。
+    const SP_QUESTION_MAX = 20; // キューの上限件数
+    const SP_Q_AVATARS = [
+      { emoji: "🐱", bg: "#fda4af", fg: "#881337" },
+      { emoji: "🐥", bg: "#fde047", fg: "#713f12" },
+      { emoji: "🎧", bg: "#93c5fd", fg: "#1e3a8a" },
+      { emoji: "🦊", bg: "#fdba74", fg: "#7c2d12" },
+      { emoji: "🐼", bg: "#e5e7eb", fg: "#1f2937" },
+      { emoji: "🐸", bg: "#86efac", fg: "#14532d" }
+    ];
+    // デモ接続のときだけ表示するサンプル質問（実接続では消える）
+    const SP_QUEUE_SAMPLES_HTML = `<div class="q-item" data-sample="1">
+            <div class="q-left"><div class="av" style="background:#fda4af;color:#881337;">🐱</div><div class="q-txt"><strong>@neko_stream:</strong> 好きなゲームのジャンルは何ですか？</div></div>
+            <span class="badge b-wait status-toggle">未回答</span>
+          </div>
+          <div class="q-item" data-sample="1">
+            <div class="q-left"><div class="av" style="background:#fde047;color:#713f12;">🐥</div><div class="q-txt"><strong>@tanaka_VT:</strong> 今日の配信は何時までですか？</div></div>
+            <span class="badge b-now status-toggle">回答中</span>
+          </div>
+          <div class="q-item" data-sample="1">
+            <div class="q-left"><div class="av" style="background:#93c5fd;color:#1e3a8a;">🎧</div><div class="q-txt"><strong>@gamer_x:</strong> 次回のコラボ予定は？</div></div>
+            <span class="badge b-done status-toggle">済</span>
+          </div>`;
+    window.SP_QUEUE_SAMPLES_HTML = SP_QUEUE_SAMPLES_HTML;
+    function spQuestionAvatar(user) {
+      let h = 0;
+      const s = String(user || "");
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return SP_Q_AVATARS[h % SP_Q_AVATARS.length];
+    }
+    function spIsQuestion(text) {
+      const t = (text || "").trim();
+      if (!t) return false;
+      // URL付きは宣伝扱い。スパム検出の設定がOFFでもキューに入れない
+      if (/https?:\/\/|www\./i.test(t)) return false;
+      // 笑いだけの行は質問ではない
+      if (/^[草wｗ笑]+[？?！!]*$/.test(t)) return false;
+      // 驚き・相づちだけの行（え？/マジ？/ほんと？等）は質問ではない
+      if (/^(え|は|マジ|まじ|ほんと|本当|うそ|嘘|やば|すごい|すげえ?|マジで)[？?！!]*$/.test(t)) return false;
+      const endsQ = /[？?]$/.test(t);
+      // 疑問詞は文頭から8文字以内にあるものを見る。「どこか」「何か」は不定の指示語なので
+      // か が直後に続く場合は疑問詞として数えない（「どこかの配信で見た」は質問ではない）
+      const qw = t.match(/(どう|なに|何|いつ|どこ|だれ|誰|なぜ|なんで|どれ|どの|どちら|どっち|いくら)(?!か)/);
+      const hasQWord = !!qw && qw.index <= 8 && !/^(どうでも|どうせ)/.test(t);
+      // 「？」で終わるのが最も強い合図。ただし相づちの確認（よね？/でしょう？/くない？等）は
+      // 質問ではない。疑問詞がある場合は本物の質問として扱う（「どれがいいね？」等）
+      if (endsQ) {
+        if (!hasQWord && /(よね|ですよね|でしょう|じゃない|だよね|だろ|でしょ|くない|ね)[？?]$/.test(t)) return false;
+        return true;
+      }
+      // か・ですか・ますか語尾（「バカ」「なんか」等の名詞を拾わないよう動詞語尾＋3文字以上に限る）
+      if (/(ですか|ますか|でしょうか|ませんか|だろうか|のか|んですか|かな|かい|だい)[？?]?$/.test(t)) return true;
+      if (t.length >= 3 && /[るうくすつぬぶむいきしちにり]か$/.test(t) && !/(バカ|なんか|まさか|アメリカ)$/.test(t)) return true;
+      // 文頭近くの疑問詞は語尾がカジュアルでも質問（「このボスどうやって倒すの」等）
+      if (hasQWord) return true;
+      // 教えて・知りたい・分からない系は助けを求める質問として拾う
+      // （「教えてもらった」は過去の報告なので除外）
+      if (/(教えて|おしえて)(?!もら)/.test(t)) return true;
+      if (/(知りたい|わからない|分からない|わからん|分からん)/.test(t)) return true;
+      // 英語の疑問詞で始まる行
+      if (/^(what|when|where|who|why|how|which)\b/i.test(t)) return true;
+      return false;
+    }
+    function spQuestionKey(text) {
+      const norm = (typeof spNormalizeForNg === "function") ? spNormalizeForNg(text || "") : (text || "");
+      return String(norm).replace(/[\s？?！!。、.,]+/g, "");
+    }
+    function spAddQuestionToQueue(user, text) {
+      const qEl = document.getElementById("queueList");
+      if (!qEl) return false;
+      const key = spQuestionKey(text);
+      if (!key) return false;
+      // 同じ質問がキューにあれば1件にまとめて件数バッジを増やす（重複を並べない）
+      const existing = Array.from(qEl.querySelectorAll(".q-item:not([data-sample])"))
+        .find(el => el.dataset.qkey === key);
+      if (existing) {
+        const n = (parseInt(existing.dataset.qcount || "1", 10) || 1) + 1;
+        existing.dataset.qcount = String(n);
+        let countEl = existing.querySelector(".q-count");
+        if (!countEl) {
+          countEl = document.createElement("span");
+          countEl.className = "q-count";
+          const badge = existing.querySelector(".badge");
+          if (badge) badge.before(countEl); else existing.appendChild(countEl);
+        }
+        countEl.textContent = "×" + n;
+        countEl.title = "同じ質問が" + n + "件";
+        // 済の質問がまた来たら未回答に戻す（新しい質問として拾い直す）
+        const badge = existing.querySelector(".badge");
+        if (badge && badge.classList.contains("b-done")) {
+          badge.classList.remove("b-done");
+          badge.classList.add("b-wait");
+          badge.textContent = "未回答";
+        }
+        return true;
+      }
+      // 上限を超えたら「済」を先に、なければ一番古いものを外す（サンプルは数えない・外さない）
+      let items = Array.from(qEl.querySelectorAll(".q-item:not([data-sample])"));
+      while (items.length >= SP_QUESTION_MAX) {
+        const done = items.find(el => el.querySelector(".b-done"));
+        (done || items[0]).remove();
+        items = Array.from(qEl.querySelectorAll(".q-item:not([data-sample])"));
+      }
+      const av = spQuestionAvatar(user);
+      const item = document.createElement("div");
+      item.className = "q-item";
+      item.dataset.qkey = key;
+      item.dataset.qcount = "1";
+      const left = document.createElement("div");
+      left.className = "q-left";
+      const avEl = document.createElement("div");
+      avEl.className = "av";
+      avEl.style.background = av.bg;
+      avEl.style.color = av.fg;
+      avEl.textContent = av.emoji;
+      const txtEl = document.createElement("div");
+      txtEl.className = "q-txt";
+      const strong = document.createElement("strong");
+      strong.textContent = (user || "@viewer") + ":";
+      txtEl.append(strong, document.createTextNode(" " + (text || "").trim()));
+      left.append(avEl, txtEl);
+      const badge = document.createElement("span");
+      badge.className = "badge b-wait status-toggle";
+      badge.textContent = "未回答";
+      item.append(left, badge);
+      qEl.appendChild(item);
+      return true;
+    }
+    window.spIsQuestion = spIsQuestion;
+    window.spAddQuestionToQueue = spAddQuestionToQueue;
     function spProcessChatLine(line) {
       if (!line || line.nodeType !== 1 || line.tagName !== "DIV") return;
       if (line.dataset.spProcessed) return;
@@ -3951,18 +4091,27 @@
       // スパム検出は実際の配信チャット（pushPlatformChatMessage経由）にだけ適用し、デモの疑似チャットは対象外にする
       // 「スパム検出」がOFFのときは検出しない
       // （platformバッジ付与が疑似チャットにもdataset.platformを付けるため、spUseRealChatでも絞る）
+      let spamHidden = false; // この行がNG自動非表示で消されたか（フィードの切り取りとは別）
       if (window.spUseRealChat === true && line.dataset.platform && document.getElementById("cfgAntiSpam")?.checked !== false) {
         const reasons = spCheckSpam(user, text);
         if (reasons.length) {
           const ngAutoHide = document.getElementById("cfgNgAutoHide")?.checked === true;
           if (ngAutoHide && reasons.includes("NGワード")) {
             line.remove();
+            spamHidden = true;
             spSession.spamHidden++;
             if (window.spUseRealChat === true) setTip(`🛡️ ${user} さんのコメントをNGワードのため自動で非表示にしました。`);
           } else {
             spFlagSpam(line, user, reasons);
           }
         }
+      }
+      // 質問の自動抽出：実配信のチャットだけ。設定OFFなら抽出しない。スパム判定・NG自動非表示で消された行は対象外。
+      // 注意：フィードは最新5行までしか残らないため、YouTubeの1回ポーリングで6件以上届くと
+      // 古い行はMutationObserverが走る前に切り取られて line.isConnected が false になる。
+      // その行の質問もキューに入れたいので、isConnected ではなく「この関数内でNG非表示したか」で判定する。
+      if (window.spUseRealChat === true && spSession.startAt && !spamHidden && !line.classList.contains("sp-spam-flag") && document.getElementById("cfgAutoQuestion")?.checked !== false) {
+        if (spIsQuestion(text)) spAddQuestionToQueue(user, text);
       }
     }
     const ovChatEl = document.getElementById("ovChatFeed");
@@ -4056,7 +4205,7 @@
     let spLastQTippedAt = 0;
     setInterval(() => {
       if (!spIsLive()) return;
-      const waiting = document.querySelectorAll("#queueList .q-item .b-wait").length;
+      const waiting = document.querySelectorAll("#queueList .q-item:not([data-sample]) .b-wait").length;
       if (waiting >= 3 && Date.now() - spLastQTippedAt > 120000) {
         spLastQTippedAt = Date.now();
         setTip(`❓ 未回答の質問が${waiting}件たまっています。質問タイムを作ると拾いやすくなります。`);
@@ -4073,7 +4222,7 @@
         tag: r.querySelector(".t-tag")?.textContent.trim() || "",
         title: r.querySelector(".t-input")?.value.trim() || ""
       }));
-      const qItems = Array.from(document.querySelectorAll("#queueList .q-item"));
+      const qItems = Array.from(document.querySelectorAll("#queueList .q-item:not([data-sample])"));
       const qDone = qItems.filter(q => q.querySelector(".b-done")).length;
       const qWaiting = qItems.filter(q => q.querySelector(".b-wait")).length;
       const hints = [];
@@ -4251,7 +4400,7 @@
         (d.minuteBuckets || []).forEach((c, i) => perMin.addRow({ m: i, c }));
         const q = wb.addWorksheet("質問");
         q.columns = [{ header: "質問", key: "text", width: 70 }, { header: "状態", key: "status", width: 12 }];
-        Array.from(document.querySelectorAll("#queueList .q-item")).forEach(item => {
+        Array.from(document.querySelectorAll("#queueList .q-item:not([data-sample])")).forEach(item => {
           const status = item.querySelector(".b-done") ? "回答済み" : (item.querySelector(".b-now") ? "回答中" : "未回答");
           q.addRow({ text: item.querySelector(".q-txt")?.textContent.trim() || "", status });
         });
@@ -4281,6 +4430,7 @@
         base.ngWords = document.getElementById("cfgNgWords")?.value || "";
         base.ngAutoHide = !!document.getElementById("cfgNgAutoHide")?.checked;
         base.antiSpam = document.getElementById("cfgAntiSpam")?.checked !== false;
+        base.autoQuestion = document.getElementById("cfgAutoQuestion")?.checked !== false;
         return base;
       };
     }
@@ -4304,6 +4454,9 @@
               }
               if (typeof p.antiSpam === "boolean" && document.getElementById("cfgAntiSpam")) {
                 document.getElementById("cfgAntiSpam").checked = p.antiSpam;
+              }
+              if (typeof p.autoQuestion === "boolean" && document.getElementById("cfgAutoQuestion")) {
+                document.getElementById("cfgAutoQuestion").checked = p.autoQuestion;
               }
             }
           }
@@ -4754,6 +4907,10 @@
         var feedEl = $("ovChatFeed"); if (feedEl) feedEl.innerHTML = "";
         var qEl = $("queueList"); if (qEl) qEl.innerHTML = "";
         var chEl = $("chapterBody"); if (chEl) chEl.innerHTML = "";
+      } else {
+        // デモ接続のときだけサンプル質問を表示する（実接続で消えたあとに戻す）
+        var qEl2 = $("queueList");
+        if (qEl2 && qEl2.querySelectorAll(".q-item").length === 0) qEl2.innerHTML = window.SP_QUEUE_SAMPLES_HTML;
       }
       // コツのパネルも毎回リセットする（デモのヒントが実配信に残らないように）
       var tipsEl = $("tipsBody");
