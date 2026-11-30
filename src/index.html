@@ -1043,7 +1043,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">🔖 チャプター・マーカー自動生成 (Auto-Chaptering)</div>
-            <div class="card-sub">チャプター・マーカーのハイライトを記録します</div>
+            <div class="card-sub">チャプター・マーカーのハイライトを記録します <span id="spClipCount" style="color:var(--text-2);"></span></div>
           </div>
         </div>
         <div class="table-wrap">
@@ -1081,6 +1081,24 @@
             <span class="badge b-done status-toggle">済</span>
           </div>
         </div>
+      </section>
+    </div>
+
+    <div class="row-mid">
+      <section class="card" id="radarCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title">👥 初見・常連レーダー (Viewer Radar)</div>
+            <div class="card-sub">視聴者の来訪を記録し、常連・久しぶり・初見を区別します <span id="spRadarSummary" style="color:var(--text-2);"></span></div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sm" id="btnRadarRefresh">↻ 更新</button>
+          </div>
+        </div>
+        <div class="radar-list" id="spRadarList">
+          <p style="color:var(--text-2);">まだ視聴者の記録がありません。実配信でチャットが流れると、ここに初見・常連が表示されます。</p>
+        </div>
+        <p style="color:var(--text-2); font-size:12px; margin:8px 2px 0;">記録はこのPCだけに保存されます。メモは視聴者ごとに残せます（自分だけが見られます）。</p>
       </section>
     </div>
 
@@ -1503,6 +1521,7 @@
         </td>
       `;
       tbody.appendChild(tr);
+      if (typeof window.spClipNote === "function") window.spClipNote(String(tag || "").replace(/[\[\]]/g, ""), title);
       showToast(`🔖 マーカーを追加しました (${formatTime(secondsElapsed)})`);
     }
 
@@ -4300,6 +4319,19 @@
   .report-list { margin: 6px 0; padding-left: 18px; }
   .tips-body p { font-size: 13px; line-height: 1.6; margin: 0 0 8px; }
   .sp-first-badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px; margin-right: 5px; background: rgba(52,211,153,0.22); border: 1px solid rgba(52,211,153,0.6); color: #6ee7b7; vertical-align: middle; }
+  .sp-regular-badge { display: inline-flex; align-items: center; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px; margin-left: 5px; background: rgba(251,191,36,0.22); border: 1px solid rgba(251,191,36,0.6); color: #fcd34d; vertical-align: middle; }
+  .radar-list { display: flex; flex-direction: column; gap: 8px; padding: 4px 2px; }
+  .radar-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
+  .radar-av { width: 32px; height: 32px; border-radius: 50%; background: #334155; color: #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none; }
+  .radar-main { flex: 1; min-width: 0; }
+  .radar-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .radar-meta { font-size: 12px; color: var(--text-2); }
+  .radar-chip { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 4px; margin-left: 4px; }
+  .radar-new { background: rgba(52,211,153,0.22); color: #6ee7b7; }
+  .radar-regular { background: rgba(251,191,36,0.22); color: #fcd34d; }
+  .radar-return { background: rgba(96,165,250,0.22); color: #93c5fd; }
+  .radar-repeat { background: rgba(148,163,184,0.22); color: #cbd5e1; }
+  .radar-memo { width: 180px; flex: none; background: transparent; border: 1px solid var(--border); border-radius: 6px; color: var(--text-1); padding: 6px 8px; font-size: 12px; }
   .sp-spam-flag { background: rgba(244,63,94,0.10) !important; border-left: 3px solid #f43f5e; padding-left: 6px; }
   .sp-spam-label { font-size: 10px; color: #fda4af; margin-left: 6px; }
   .sp-spam-hide { margin-left: 6px; font-size: 10px; background: rgba(244,63,94,0.25); border: 1px solid rgba(244,63,94,0.5); color: #fecdd3; border-radius: 4px; padding: 1px 6px; cursor: pointer; }
@@ -4335,6 +4367,10 @@
       if (!spSession.startAt) {
         spSession.startAt = Date.now();
         spSession.lastChatAt = Date.now();
+        spSession.clipCandidates = [];
+        spSession.radarGreeted = {};
+        spSession.tipMinutes = [];
+        spSession.qMinutes = [];
       }
     }
     window.spSessionStart = spSessionStart;
@@ -4564,6 +4600,12 @@
     function spMarkFirstTimer(line, user) {
       if (spSession.seenUsers.has(user)) return;
       spSession.seenUsers.add(user);
+      // レーダーが知っている視聴者は初見扱いしない（実配信のみ）
+      if (window.spUseRealChat === true && typeof spRadarLoad === "function") {
+        var _known = false;
+        try { _known = !!spRadarLoad().users[user]; } catch (e) {}
+        if (_known) return;
+      }
       spSession.firstTimers++;
       const badge = document.createElement("span");
       badge.className = "sp-first-badge";
@@ -4989,6 +5031,7 @@
  spHideSilenceNudge();
         if (spSession.startAt) spClimaxNoteChat();
       if (spSession.startAt) spMarkFirstTimer(line, user);
+      if (window.spUseRealChat === true && spSession.startAt) spRadarNoteChat(line, user);
       // スパム検出は実際の配信チャット（pushPlatformChatMessage経由）にだけ適用し、デモの疑似チャットは対象外にする
       // 「スパム検出」がOFFのときは検出しない
       // （platformバッジ付与が疑似チャットにもdataset.platformを付けるため、spUseRealChatでも絞る）
@@ -5014,6 +5057,8 @@
       if (window.spUseRealChat === true && spSession.startAt && !spamHidden && !line.classList.contains("sp-spam-flag") && document.getElementById("cfgAutoQuestion")?.checked !== false) {
         if (spIsQuestion(text) && spAddQuestionToQueue(user, text)) {
           if (document.getElementById("cfgQuestionSe")?.checked === true && typeof window.playChime === "function") window.playChime();
+          if (!spSession.qMinutes) spSession.qMinutes = [];
+          spSession.qMinutes.push(Math.floor((Date.now() - spSession.startAt) / 60000));
         }
       }
       // テーマ表示：実配信のチャットだけをテーマへ送る（スパム対象外）。番号はセッション通算。
@@ -5758,6 +5803,11 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
             const amt = (b.textContent || "").match(/¥\s*([\d,]+)/);
             spSession.tipsCount++;
             if (amt) spSession.tipsTotal += Number(amt[1].replace(/,/g, ""));
+            if (spSession.startAt) {
+              if (!spSession.tipMinutes) spSession.tipMinutes = [];
+              spSession.tipMinutes.push(Math.floor((Date.now() - spSession.startAt) / 60000));
+              if (typeof spClipNote === "function") spClipNote("投げ銭", amt ? ("投げ銭 ¥" + amt[1]) : "投げ銭");
+            }
           });
         });
       });
@@ -5834,6 +5884,262 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
     }, 30000);
 
     // ===== (5) 配信レポート =====
+// ===== 最優先3機能（v2.0.7 material）=====
+// (1) 初見・常連レーダー：視聴者の来訪記録をこのPCに保存し、常連・久しぶり・初見を区別する。
+// (2) 切り抜き候補リスト：マーカーと投げ銭の瞬間を候補として集め、レポートで一覧化する。
+// (3) 3分レポートの理由づけ：盛り上がりピークに理由を付け、次回への一言をデータから1つ選ぶ。
+var SP_RADAR_STORE_KEY = "StreamPulse_v2_Viewers_v1";
+var SP_RADAR_MAX_USERS = 500;
+var SP_RADAR_REGULAR_VISITS = 3;
+var SP_RADAR_RETURN_DAYS = 7;
+var SP_RADAR_CLIP_PRE_SEC = 30;
+var SP_RADAR_CLIP_POST_SEC = 30;
+var spRadarCache = null;
+function spRadarTodayStr(when) {
+  var d = when ? new Date(when) : new Date();
+  var m = String(d.getMonth() + 1);
+  if (m.length < 2) m = "0" + m;
+  var day = String(d.getDate());
+  if (day.length < 2) day = "0" + day;
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+function spRadarLoad() {
+  if (spRadarCache) return spRadarCache;
+  var store = { v: 1, users: {} };
+  try {
+    var raw = window.localStorage.getItem(SP_RADAR_STORE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && parsed.users) store = parsed;
+    }
+  } catch (e) {}
+  spRadarCache = store;
+  return store;
+}
+function spRadarSave(store) {
+  spRadarCache = store;
+  try {
+    var names = Object.keys(store.users);
+    if (names.length > SP_RADAR_MAX_USERS) {
+      names.sort(function (a, b) { return String(store.users[a].l || "").localeCompare(String(store.users[b].l || "")); });
+      var drop = names.slice(0, names.length - SP_RADAR_MAX_USERS);
+      drop.forEach(function (n) { if ((store.users[n].v || 0) < SP_RADAR_REGULAR_VISITS) delete store.users[n]; });
+    }
+    window.localStorage.setItem(SP_RADAR_STORE_KEY, JSON.stringify(store));
+  } catch (e) {}
+}
+function spRadarDaysBetween(a, b) {
+  try {
+    var pa = String(a || "").split("-");
+    var pb = String(b || "").split("-");
+    var da = new Date(Number(pa[0]), Number(pa[1]) - 1, Number(pa[2]));
+    var db = new Date(Number(pb[0]), Number(pb[1]) - 1, Number(pb[2]));
+    return Math.round((db - da) / 86400000);
+  } catch (e) { return 0; }
+}
+function spRadarStatus(rec, today) {
+  if (!rec) return { key: "new", label: "初見" };
+  var visits = rec.v || 0;
+  if (visits <= 1) return { key: "new", label: "初見" };
+  var gap = spRadarDaysBetween(rec.p || rec.l || today, today);
+  if (gap >= SP_RADAR_RETURN_DAYS) return { key: "return", label: "久しぶり" };
+  if (visits >= SP_RADAR_REGULAR_VISITS) return { key: "regular", label: "常連" };
+  return { key: "repeat", label: "2回目" };
+}
+function spRadarEscape(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function spRadarNoteChat(line, user) {
+  try {
+    if (!user || user === "@viewer") return null;
+    var today = spRadarTodayStr(Date.now());
+    var store = spRadarLoad();
+    var rec = store.users[user];
+    var isNewUser = !rec;
+    var firstToday = !rec || rec.l !== today;
+    if (!rec) rec = { f: today, v: 0, l: today, p: "", c: 0, m: "" };
+    if (rec.l !== today) {
+      rec.p = rec.l || today;
+      rec.v = (rec.v || 0) + 1;
+      rec.l = today;
+    }
+    if (rec.v === 0) rec.v = 1;
+    rec.c = (rec.c || 0) + 1;
+    store.users[user] = rec;
+    spRadarSave(store);
+    var st = spRadarStatus(rec, today);
+    if (!spSession.radarGreeted) spSession.radarGreeted = {};
+    if (!spSession.radarGreeted[user]) {
+      spSession.radarGreeted[user] = true;
+      if (st.key === "regular" && typeof setTip === "function") setTip("🎉 " + user + " さんがおかえりです！（" + rec.v + "回目の参加）");
+      if (st.key === "return" && typeof setTip === "function") setTip("👋 " + user + " さんが久しぶりです！（" + spRadarDaysBetween(rec.p || rec.l, today) + "日ぶり）");
+    }
+    if ((st.key === "regular" || st.key === "return") && line) {
+      var uEl = line.querySelector(".u");
+      if (uEl && !line.querySelector(".sp-regular-badge")) {
+        var badge = document.createElement("span");
+        badge.className = "sp-regular-badge";
+        badge.textContent = st.label;
+        badge.title = st.key === "regular" ? "常連さんです。名前を呼んで挨拶しましょう！" : "久しぶりの視聴者です。歓迎しましょう！";
+        uEl.after(badge);
+      }
+    }
+    spRadarRenderSummary();
+    if (isNewUser || firstToday) spRadarRender();
+    return st;
+  } catch (e) { return null; }
+}
+function spRadarRenderSummary() {
+  var sum = document.getElementById("spRadarSummary");
+  if (!sum) return;
+  var store = spRadarLoad();
+  var today = spRadarTodayStr(Date.now());
+  var newN = 0, regN = 0, retN = 0, total = 0;
+  Object.keys(store.users).forEach(function (n) {
+    var rec = store.users[n];
+    if (rec.l !== today) return;
+    total++;
+    var st = spRadarStatus(rec, today);
+    if (st.key === "new") newN++;
+    else if (st.key === "regular") regN++;
+    else if (st.key === "return") retN++;
+  });
+  sum.textContent = total ? ("今日：初見 " + newN + "人・常連 " + regN + "人・久しぶり " + retN + "人") : "";
+}
+function spRadarRender() {
+  spRadarRenderSummary();
+  var list = document.getElementById("spRadarList");
+  if (!list) return;
+  var store = spRadarLoad();
+  var today = spRadarTodayStr(Date.now());
+  var rows = Object.keys(store.users).map(function (n) { return { name: n, rec: store.users[n] }; });
+  rows.sort(function (a, b) {
+    var ad = a.rec.l === today ? 0 : 1;
+    var bd = b.rec.l === today ? 0 : 1;
+    if (ad !== bd) return ad - bd;
+    return String(b.rec.l || "").localeCompare(String(a.rec.l || ""));
+  });
+  if (!rows.length) {
+    list.innerHTML = '<p style="color:var(--text-2);">まだ視聴者の記録がありません。実配信でチャットが流れると、ここに初見・常連が表示されます。</p>';
+    return;
+  }
+  var html = "";
+  rows.slice(0, 12).forEach(function (r) {
+    var st = spRadarStatus(r.rec, today);
+    var initial = spRadarEscape(r.name.replace(/^@/, "").charAt(0) || "?");
+    html += '<div class="radar-row"><div class="radar-av">' + initial + '</div>'
+      + '<div class="radar-main"><div class="radar-name">' + spRadarEscape(r.name) + ' <span class="radar-chip radar-' + st.key + '">' + st.label + '</span></div>'
+      + '<div class="radar-meta">' + (r.rec.v || 1) + '回目の参加・前回 ' + spRadarEscape(r.rec.l || "―") + '・チャット ' + (r.rec.c || 0) + '件</div></div>'
+      + '<input class="radar-memo" type="text" placeholder="メモ（例：ゲーム好き）" value="' + spRadarEscape(r.rec.m || "") + '" data-radar-user="' + spRadarEscape(r.name) + '" /></div>';
+  });
+  list.innerHTML = html;
+}
+function spRadarReport() {
+  var store = spRadarLoad();
+  var today = spRadarTodayStr(Date.now());
+  var regulars = [];
+  var returning = 0;
+  Object.keys(store.users).forEach(function (n) {
+    var rec = store.users[n];
+    if (rec.l !== today) return;
+    var st = spRadarStatus(rec, today);
+    if (st.key === "regular") regulars.push({ name: n, visits: rec.v || 1 });
+    else if (st.key === "return") returning++;
+  });
+  regulars.sort(function (a, b) { return b.visits - a.visits; });
+  return { regularsToday: regulars.length, returningToday: returning, topRegulars: regulars.slice(0, 5) };
+}
+function spClipElapsedSec() {
+  try {
+    if (typeof secondsElapsed === "number" && isFinite(secondsElapsed)) return Math.max(0, Math.floor(secondsElapsed));
+  } catch (e) {}
+  if (spSession.startAt) return Math.max(0, Math.floor((Date.now() - spSession.startAt) / 1000));
+  return 0;
+}
+function spClipFmt(sec) {
+  try {
+    if (typeof formatTime === "function") return formatTime(sec);
+  } catch (e) {}
+  var h = String(Math.floor(sec / 3600));
+  if (h.length < 2) h = "0" + h;
+  var m = String(Math.floor((sec % 3600) / 60));
+  if (m.length < 2) m = "0" + m;
+  var s = String(sec % 60);
+  if (s.length < 2) s = "0" + s;
+  return h + ":" + m + ":" + s;
+}
+function spClipNote(reason, label, secOverride) {
+  try {
+    if (!spSession.startAt) return null;
+    if (!spSession.clipCandidates) spSession.clipCandidates = [];
+    var sec = (typeof secOverride === "number") ? Math.max(0, Math.floor(secOverride)) : spClipElapsedSec();
+    var list = spSession.clipCandidates;
+    var dup = list.some(function (c) { return c.sec === sec && c.reason === reason; });
+    if (dup) return null;
+    var item = { sec: sec, time: spClipFmt(sec), reason: String(reason || "マーカー"), label: String(label || "") };
+    list.push(item);
+    if (list.length > 30) list.splice(0, list.length - 30);
+    var cnt = document.getElementById("spClipCount");
+    if (cnt) cnt.textContent = "✂️ 切り抜き候補 " + list.length + "件";
+    return item;
+  } catch (e) { return null; }
+}
+function spClipRangeText(sec) {
+  var start = Math.max(0, sec - SP_RADAR_CLIP_PRE_SEC);
+  var end = sec + SP_RADAR_CLIP_POST_SEC;
+  return spClipFmt(start) + "〜" + spClipFmt(end);
+}
+function spPeakReason(minIdx, d) {
+  var tips = (spSession.tipMinutes || []).filter(function (m) { return m === minIdx; }).length;
+  if (tips > 0) return "投げ銭が" + tips + "件あった";
+  var mk = (d.markers || []).filter(function (m) {
+    var parts = String(m.time || "00:00:00").split(":");
+    var sec = 0;
+    if (parts.length === 3) sec = Number(parts[0]) * 3600 + Number(parts[1]) * 60 + Number(parts[2]);
+    else if (parts.length === 2) sec = Number(parts[0]) * 60 + Number(parts[1]);
+    return Math.floor(sec / 60) === minIdx;
+  });
+  if (mk.length) return "マーカー「" + (mk[0].title || mk[0].tag || "見どころ") + "」";
+  var qs = (spSession.qMinutes || []).filter(function (m) { return m === minIdx; }).length;
+  if (qs > 0) return "質問が" + qs + "件あった";
+  return "チャットが急増した";
+}
+function spNextTip(d) {
+  if ((d.qWaiting || 0) > 0) return "未回答の質問が" + d.qWaiting + "件あります。次回は質問キューを配信中にチェックしましょう。";
+  if ((d.clipCandidates || []).length > 0) return "切り抜き候補が" + d.clipCandidates.length + "件あります。配信後に見返してショート動画にしましょう。";
+  if ((d.firstTimers || 0) > 0) return "初見さんが" + d.firstTimers + "人来ました。名前を呼んで歓迎すると常連化しやすくなります。";
+  if ((d.markers || []).length === 0) return "マーカーが0件でした。盛り上がった場面で1〜4キーを押すと切り抜き候補が貯まります。";
+  if ((d.chatCount || 0) === 0) return "チャットがありませんでした。デモ接続で操作を確認してから本番に臨みましょう。";
+  return "チャットのムードは「" + (d.mood || "―") + "」でした。盛り上がった時間帯を次回も意識しましょう。";
+}
+window.spRadarNoteChat = spRadarNoteChat;
+window.spRadarRender = spRadarRender;
+window.spRadarRenderSummary = spRadarRenderSummary;
+window.spRadarStatus = spRadarStatus;
+window.spRadarReport = spRadarReport;
+window.spRadarLoad = spRadarLoad;
+window.spClipNote = spClipNote;
+window.spClipRangeText = spClipRangeText;
+window.spPeakReason = spPeakReason;
+window.spNextTip = spNextTip;
+window.spBuildReportData = spBuildReportData;
+(function spPriorityInit() {
+  var list = document.getElementById("spRadarList");
+  if (list) {
+    list.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t && t.classList && t.classList.contains("radar-memo")) {
+        var store = spRadarLoad();
+        var rec = store.users[t.getAttribute("data-radar-user")];
+        if (rec) { rec.m = t.value; spRadarSave(store); }
+      }
+    });
+  }
+  var btn = document.getElementById("btnRadarRefresh");
+  if (btn) btn.addEventListener("click", function () { spRadarRender(); });
+  spRadarRender();
+})();
+
     function spBuildReportData() {
       const now = Date.now();
       const durMs = spSession.startAt ? now - spSession.startAt : 0;
@@ -5855,7 +6161,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
       const peaks = spSession.minuteBuckets.map(function (c, i) { return { min: i, count: c }; }).filter(function (p) { return p.count > 0; }).sort(function (a, b) { return b.count - a.count; }).slice(0, 3);
       const qCats = {};
       qItems.forEach(function (q) { const c = q.dataset.qcat || (q.querySelector(".q-cat") && q.querySelector(".q-cat").textContent) || "その他"; qCats[c] = (qCats[c] || 0) + 1; });
-      return {
+      var out = {
         duration: spFormatDuration(durMs),
         chatCount: spSession.chatCount,
         uniqueUsers: spSession.users.size,
@@ -5874,8 +6180,13 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
         peaks,
         qCats,
         mood: spMoodLabel(),
- hints
+ hints,
+        clipCandidates: (spSession.clipCandidates || []).slice(),
+        peakReasons: peaks.map(function (p) { return spPeakReason(p.min, { markers: markers }); }),
+        radar: spRadarReport()
 };
+      out.nextTip = spNextTip(out);
+      return out;
     }
     function spReportText(d) {
       const lines = [
@@ -5886,6 +6197,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
         `質問: ${d.qTotal}件（回答済み ${d.qDone}件、未回答 ${d.qWaiting}件）`,
         `質問の内訳: ${Object.keys(d.qCats || {}).map(function (k) { return k + " " + d.qCats[k] + "件"; }).join("、") || "なし"}`,
         `盛り上がりピーク: ${(d.peaks && d.peaks.length) ? d.peaks.map(function (p) { return p.min + "分 " + p.count + "件"; }).join("、") : "なし"}`,
+        `盛り上がりピークの理由: ${(d.peakReasons && d.peakReasons.length) ? d.peakReasons.map(function (r, i) { return d.peaks[i].min + "分：" + r; }).join("、") : "なし"}`,
+        `常連さん（今日）: ${(d.radar && d.radar.topRegulars.length) ? d.radar.topRegulars.map(function (r) { return r.name + " " + r.visits + "回"; }).join("、") : "なし"}（久しぶり ${d.radar ? d.radar.returningToday : 0}人）`,
         `チャットのムード: ${d.mood || "―"}`,
         `投げ銭・スパチャ: ${d.tipsCount}件（合計 ¥${d.tipsTotal.toLocaleString("ja-JP")}）`,
         ...(d.twitchInfo && d.twitchInfo.live ? [`配信: ${d.twitchInfo.game || "ゲーム不明"}「${d.twitchInfo.title}」 ${d.twitchInfo.viewers}人視聴中`] : []),
@@ -5897,8 +6210,14 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
  "【見どころ（マーカー）】",
         ...(d.markers.length ? d.markers.map(m => `${m.time} ${m.tag} ${m.title}`) : ["なし"]),
         "",
+        "【切り抜き候補】",
+        ...((d.clipCandidates && d.clipCandidates.length) ? d.clipCandidates.map(function (c) { return c.time + " " + c.reason + " " + c.label + "（提案: " + spClipRangeText(c.sec) + "）"; }) : ["なし"]),
+        "",
         "【次回へのヒント】",
-        ...d.hints.map(h => `・${h}`)
+        ...d.hints.map(h => `・${h}`),
+        "",
+        "【次回の一言】",
+        d.nextTip || ""
       ];
       return lines.join("\n");
     }
@@ -5916,16 +6235,21 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
           <div class="report-cell"><b>${d.qDone}/${d.qTotal}件</b><span>質問 回答済み/全体</span></div>
           <div class="report-cell"><b>${Object.keys(d.qCats || {}).map(k => k + " " + d.qCats[k] + "件").join("<br>") || "なし"}</b><span>質問の内訳</span></div>
           <div class="report-cell"><b>${d.mood || "―"}</b><span>チャットのムード</span></div>
+          <div class="report-cell"><b>${d.radar ? d.radar.regularsToday : 0}人</b><span>常連さん（今日）</span></div>
           <div class="report-cell"><b>${d.topChatters.map(([u, c]) => `${u} ${c}件`).join("<br>") || "なし"}</b><span>トップチャッター</span></div>
           <div class="report-cell"><b>${d.spamFlagged}件</b><span>スパムをマーク（${d.spamHidden}件を非表示）</span></div>
         </div>
  <div class="report-chart-wrap" style="margin:6px 0 10px;height:140px;"><canvas id="spChatChart" height="120"></canvas></div>
         <strong>盛り上がりピーク</strong>
-        <ul class="report-list">${(d.peaks && d.peaks.length) ? d.peaks.map(function (p) { return "<li>" + p.min + "分〜 " + p.count + "件のチャット</li>"; }).join("") : "<li>なし</li>"}</ul>
+        <ul class="report-list">${(d.peaks && d.peaks.length) ? d.peaks.map(function (p, i) { return "<li>" + p.min + "分〜 " + p.count + "件のチャット" + ((d.peakReasons && d.peakReasons[i]) ? "（" + d.peakReasons[i] + "）" : "") + "</li>"; }).join("") : "<li>なし</li>"}</ul>
         <strong>見どころ（マーカー）</strong>
         <ul class="report-list">${d.markers.length ? d.markers.map(m => `<li>${m.time} ${m.tag} ${m.title}</li>`).join("") : "<li>なし</li>"}</ul>
+        <strong>✂️ 切り抜き候補</strong>
+        <ul class="report-list">${(d.clipCandidates && d.clipCandidates.length) ? d.clipCandidates.map(function (c) { return "<li>" + c.time + " " + c.reason + " " + c.label + "（提案: " + spClipRangeText(c.sec) + "）</li>"; }).join("") : "<li>なし</li>"}</ul>
         <strong>次回へのヒント</strong>
-        <ul class="report-list">${d.hints.map(h => `<li>${h}</li>`).join("")}</ul>`;
+        <ul class="report-list">${d.hints.map(h => `<li>${h}</li>`).join("")}</ul>
+        <strong>次回の一言</strong>
+        <p>${d.nextTip || ""}</p>`;
  spRenderChatChart(d);
  return d;
     }
@@ -6030,6 +6354,10 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
           { k: "盛り上がりピーク", v: (d.peaks && d.peaks.length) ? d.peaks.map(function (p) { return p.min + "分 " + p.count + "件"; }).join("、") : "なし" },
           { k: "質問の内訳", v: Object.keys(d.qCats || {}).map(function (k) { return k + " " + d.qCats[k] + "件"; }).join("、") || "なし" },
           { k: "チャットのムード", v: d.mood || "―" },
+          { k: "常連さん（今日）", v: (d.radar && d.radar.topRegulars.length) ? d.radar.topRegulars.map(function (r) { return r.name + " " + r.visits + "回"; }).join("、") : "なし" },
+          { k: "久しぶり（今日）", v: (d.radar ? d.radar.returningToday : 0) + "人" },
+          { k: "切り抜き候補", v: (d.clipCandidates && d.clipCandidates.length) ? d.clipCandidates.map(function (c) { return c.time + " " + c.reason; }).join("、") : "なし" },
+          { k: "次回の一言", v: d.nextTip || "" },
           { k: "配信（Twitch）", v: (d.twitchInfo && d.twitchInfo.live) ? ((d.twitchInfo.game || "ゲーム不明") + "「" + d.twitchInfo.title + "」 " + d.twitchInfo.viewers + "人視聴中") : "—" }
         ]);
         const perMin = wb.addWorksheet("分ごとのチャット数");
@@ -6044,6 +6372,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
         const mk = wb.addWorksheet("マーカー");
         mk.columns = [{ header: "時刻", key: "time", width: 12 }, { header: "タグ", key: "tag", width: 16 }, { header: "メモ", key: "title", width: 60 }];
         (d.markers || []).forEach(m => mk.addRow(m));
+        const clip = wb.addWorksheet("切り抜き候補");
+        clip.columns = [{ header: "時刻", key: "time", width: 12 }, { header: "理由", key: "reason", width: 16 }, { header: "内容", key: "label", width: 50 }, { header: "提案範囲", key: "range", width: 24 }];
+        (d.clipCandidates || []).forEach(function (c) { clip.addRow({ time: c.time, reason: c.reason, label: c.label, range: spClipRangeText(c.sec) }); });
         const buf = await wb.xlsx.writeBuffer();
         const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
         const a = document.createElement("a");
