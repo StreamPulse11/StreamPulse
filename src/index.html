@@ -208,6 +208,8 @@
     }
     td { padding: 5px 6px; border-bottom: 1px solid rgba(40,45,56,0.5); }
     .t-time { font-family: Consolas, monospace; width: 72px; color: #cbd5e1; }
+    body.overlay-mode { background: transparent !important; }
+    body.overlay-mode section.card.overlay-card { border: none !important; box-shadow: none !important; background: transparent !important; }
     .t-tag { width: 110px; font-size: 11px; }
     .t-input {
       width: 100%; background: var(--bg-input); border: 1px solid var(--border);
@@ -519,6 +521,7 @@
     .q-txt { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; font-size: 12px; }
     .q-item { align-items: flex-start; }
     .q-item .badge { margin-top: 2px; }
+    .q-cat { font-size:11px; padding:2px 6px; border-radius:4px; background:rgba(167,139,250,0.16); color:#c4b5fd; font-weight:700; white-space:nowrap; margin-top:2px; }
     /* 3. ボタン類の押しやすさ（最小タップ高さ 32px 目安） */
     .btn-sm { padding: 7px 12px; font-size: 12px; }
     .hk-chip { padding: 6px 10px; font-size: 12px; }
@@ -755,6 +758,38 @@
           </div>
           <div class="setting-row"><span>表示時間 (ミリ秒)</span><input type="number" id="cfgDonationDur" min="800" max="10000" step="100" value="3200" style="width:80px;" /></div>
           <div class="setting-row"><span>投げ銭SE</span><input type="checkbox" id="cfgDonationSe" checked /></div>
+          <div class="setting-row"><span>通常の投げ銭の音</span>
+            <select id="cfgDonationSoundNormal" style="width:140px;">
+              <option value="fanfare" selected>ファンファーレ（既定）</option>
+              <option value="coin">コイン</option>
+              <option value="chime">チャイム</option>
+              <option value="bell">ベル</option>
+              <option value="piano">ピアノ風</option>
+              <option value="custom">カスタム音声ファイル</option>
+            </select>
+            <button type="button" class="btn-sm" id="btnTestDonationSoundNormal">▶ 試聴</button>
+          </div>
+          <div class="setting-row"><span>高額の投げ銭の音</span>
+            <select id="cfgDonationSoundHigh" style="width:140px;">
+              <option value="fanfare" selected>ファンファーレ（既定）</option>
+              <option value="coin">コイン</option>
+              <option value="chime">チャイム</option>
+              <option value="bell">ベル</option>
+              <option value="piano">ピアノ風</option>
+              <option value="custom">カスタム音声ファイル</option>
+            </select>
+            <button type="button" class="btn-sm" id="btnTestDonationSoundHigh">▶ 試聴</button>
+          </div>
+          <div class="setting-row"><span>投げ銭SEの音量 (<span id="cfgDonationSoundVolVal">100</span>%)</span><input type="range" id="cfgDonationSoundVol" min="0" max="100" value="100" style="width:120px;" /></div>
+          <div class="setting-row"><span>カスタム音声ファイル</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="file" id="cfgDonationAudioFile" accept="audio/*" style="display:none;" />
+              <button type="button" class="btn-sm" id="btnPickDonationAudio">📂 選択</button>
+              <button type="button" class="btn-sm" id="btnClearDonationAudio">🗑 削除</button>
+              <span id="donationAudioName" style="font-size:10.5px;color:var(--text-3);max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+            </div>
+          </div>
+          <div class="setting-row"><span style="font-size:11px; color:var(--text-2);">カスタムに設定した投げ銭はこのファイルが鳴ります。mp3 / wav / ogg など。2MBくらいまで保存され、それ以上はこのセッションのみ有効です。</span></div>
           <div class="setting-row"><span>沈黙アラート音</span><input type="checkbox" id="cfgSilenceSound" checked /></div>
           <div class="setting-row"><span>表示テンプレート</span><input type="text" id="cfgDonationTpl" value="💎 {user} ({amount}) {message}" style="width:180px;" /></div>
           <div class="setting-row"><span>高額判定 (円以上)</span><input type="number" id="cfgDonationHighTier" min="100" max="100000" step="100" value="5000" style="width:80px;" /></div>
@@ -835,6 +870,20 @@
           <div class="setting-row"><span>投稿者名（@ユーザー）表示</span><input type="checkbox" id="cfgShowUser" checked /></div>
           <div class="setting-row"><span>コメント文字サイズ (px)</span><input type="number" id="cfgChatFontSize" min="10" max="32" value="13" style="width:70px;" /></div>
           <div class="setting-row"><span>最大表示行数</span><input type="number" id="cfgChatMaxLines" min="1" max="20" value="5" style="width:70px;" /></div>
+        </div>
+        <div class="setting-box full-span">
+          <h4>🎨 コメント表示テーマ</h4>
+          <div class="setting-row"><span>テーマ</span>
+            <select id="cfgThemeSelect" style="width:200px;"></select>
+            <button type="button" class="btn-sm" id="btnThemeImport">📥 テンプレートzipを取り込む</button>
+            <input type="file" id="themeZipInput" accept=".zip" style="display:none;" />
+            <button type="button" class="btn-sm" id="btnThemeDelete">🗑 削除</button>
+          </div>
+          <div class="setting-row"><span style="font-size:11px; color:var(--text-2);">カスタムテンプレートzip（index.html + template.json + 素材）をそのまま取り込めます。コメントを受け取るテンプレートに対応しています。取り込んだテーマはコメント別窓（OBS取り込み用）と下のプレビューに表示されます。テンプレートの利用条件は各テンプレートの配布元の規約に従ってください。</span></div>
+          <div style="margin-top:8px;">
+            <div style="font-size:11px; color:var(--text-2); margin-bottom:4px;">プレビュー（サンプルコメント）</div>
+            <iframe id="themePreviewFrame" sandbox="allow-scripts" style="width:100%; height:220px; border:1px solid var(--border); border-radius:8px; background:#0b0e14;"></iframe>
+          </div>
         </div>
       </div>
 
@@ -940,7 +989,7 @@
         <div class="card-header">
           <div>
             <div class="card-title"><span style="color:var(--cyan);">〜</span> 盛り上がり検知 (Climax Detection)</div>
-            <div class="card-sub">ライブチャットの盛り上がりをリアルタイム検知</div>
+            <div class="card-sub">ライブチャットの盛り上がりをリアルタイム検知 <span id="spMoodLabel" style="color:var(--text-2);">😐 ムード: まだデータなし</span></div>
           </div>
           <div style="display:flex; gap:6px;">
             <button class="btn-sm accent" id="btnAutoMark">🔔 盛り上がり自動マーク</button>
@@ -1053,6 +1102,14 @@
         <div class="report-body" id="reportBody">
           <p style="color:var(--text-2);">まだレポートがありません。配信を開始すると、チャット数・参加者・マーカー・投げ銭を集計します。「レポートを表示」でいつでも確認できます。</p>
         </div>
+        <div class="review-import" style="padding:12px 16px;border-top:1px solid var(--border);">
+          <strong>📥 過去配信の振り返り</strong>
+          <p style="color:var(--text-2);margin:4px 0 8px;">配信後に取得したチャットJSONを取り込むと、盛り上がりピーク・質問・活発な視聴者を分析します。対応：chat-downloader の chat.json、TwitchDownloader の chat.json（自分の配信のみ）。</p>
+          <label class="btn-sm" style="cursor:pointer;">📂 chat.json を選択
+            <input type="file" id="spReviewFileInput" accept=".json,application/json" style="display:none;" />
+          </label>
+          <div id="spReviewImportResult" style="margin-top:10px;"></div>
+        </div>
       </section>
 
       <section class="card">
@@ -1083,6 +1140,7 @@
   <script>
     // トースト通知
     function showToast(msg) {
+      if (document.getElementById("cfgShowToast")?.checked === false) return;
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.remove("hidden");
@@ -1095,45 +1153,76 @@
     let customAudioFileName = "";
 
     // 通知音（選択された音色パターン・カスタム音声・音量で再生）
+    // ===== 設定値を読む小さな関数（配線されていなかった設定用） =====
+    function spChatMaxLines() {
+      const v = Number(document.getElementById("cfgChatMaxLines")?.value || 5);
+      return Math.max(1, Math.min(20, isFinite(v) ? v : 5));
+    }
+    function spFxDur() {
+      const v = Number(document.getElementById("cfgFxDur")?.value || 1800);
+      return Math.max(200, Math.min(5000, isFinite(v) ? v : 1800));
+    }
+    function spApplySensDefault() {
+      try {
+        const input = document.getElementById("cfgSensDefault");
+        if (!input) return;
+        const v = Number(input.value || 72);
+        if (!isFinite(v)) return;
+        const clamped = Math.max(10, Math.min(100, v));
+        sensitivity = clamped;
+        const slider = document.getElementById("sensitivitySlider");
+        if (slider) {
+          slider.value = String(clamped);
+          slider.style.background = "linear-gradient(90deg, #3b82f6 0%, #a855f7 " + clamped + "%, #2b303c " + clamped + "%)";
+        }
+        const label = document.getElementById("sensitivityText");
+        if (label) label.textContent = "感度: " + clamped + "%";
+      } catch (e) {}
+    }
+    window.spChatMaxLines = spChatMaxLines;
+    window.spFxDur = spFxDur;
+    window.spApplySensDefault = spApplySensDefault;
     function playChime() {
       try {
         const tone = document.getElementById("cfgSeTone")?.value || "chime";
         const vol = (Number(document.getElementById("cfgSeVol")?.value || 65) / 100) * 0.22;
-
         if (tone === "custom" && customAudioDataUrl) {
           const audio = new Audio(customAudioDataUrl);
           audio.volume = Math.max(0, Math.min(1, vol * 3.5));
           audio.play().catch(() => {});
           return;
         }
-
+        const f0v = Number(document.getElementById("cfgFreqStart")?.value || 880);
+        const f1v = Number(document.getElementById("cfgFreqEnd")?.value || 1320);
+        const durMsv = Number(document.getElementById("cfgSeDur")?.value || 280);
+        const f0 = isFinite(f0v) ? Math.max(50, Math.min(4000, f0v)) : 880;
+        const f1 = isFinite(f1v) ? Math.max(50, Math.min(5000, f1v)) : 1320;
+        const dur = isFinite(durMsv) ? Math.max(80, Math.min(1500, durMsv)) / 1000 : 0.28;
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         const now = ctx.currentTime;
-
         if (tone === "pulse") {
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(440, now);
-          osc.frequency.exponentialRampToValueAtTime(1174, now + 0.22);
+          osc.frequency.setValueAtTime(f0, now);
+          osc.frequency.exponentialRampToValueAtTime(f1, now + dur * 0.8);
         } else if (tone === "bell") {
           osc.type = "sine";
-          osc.frequency.setValueAtTime(1046.5, now);
-          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.32);
+          osc.frequency.setValueAtTime(f1, now);
+          osc.frequency.exponentialRampToValueAtTime(f0, now + dur * 0.9);
         } else if (tone === "alert") {
           osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(660, now);
-          osc.frequency.setValueAtTime(990, now + 0.09);
+          osc.frequency.setValueAtTime(f0, now);
+          osc.frequency.setValueAtTime(f1, now + dur * 0.3);
         } else {
           osc.type = "sine";
-          osc.frequency.setValueAtTime(880, now);
-          osc.frequency.exponentialRampToValueAtTime(1320, now + 0.14);
+          osc.frequency.setValueAtTime(f0, now);
+          osc.frequency.exponentialRampToValueAtTime(f1, now + dur * 0.5);
         }
-
         gain.gain.setValueAtTime(Math.max(0.001, vol), now);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.32);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
         osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.33);
+        osc.start(now); osc.stop(now + dur + 0.02);
       } catch(e) {}
     }
 
@@ -1145,7 +1234,7 @@
       el.className = "fx-banner";
       el.textContent = "✨ " + labelText;
       box.appendChild(el);
-      setTimeout(() => el.remove(), 1850);
+      setTimeout(() => el.remove(), spFxDur());
     }
 
     // 接続セットアップ画面ロジック
@@ -1199,6 +1288,66 @@
     const thresholdLabel = document.getElementById("thresholdLabel");
     let sensitivity = 72;
     let phase = 0;
+    // ===== 本物の盛り上がり検知：直近のチャット量で判定する =====
+    // 波形はこれまで固定データのアニメーションだけで、自動マークのボタンは何もしていなかった。
+    // 直近 windowSec 秒のチャット件数を数え、感度から決まるしきい値を超えたら検知する。
+    // しきい値は波形のしきい値線と同じ式（感度が高いほど低い件数で検知）。
+    let spClimaxLastAt = 0;
+    let spClimaxFlashUntil = 0;
+    window.spClimaxTimes = window.spClimaxTimes || [];
+    function spClimaxWindowSec() {
+      const v = Number(document.getElementById("cfgWindowSec")?.value || 8);
+      return Math.max(3, Math.min(30, isFinite(v) ? v : 8));
+    }
+    function spClimaxCooldownSec() {
+      const v = Number(document.getElementById("cfgCooldown")?.value || 15);
+      return Math.max(3, Math.min(120, isFinite(v) ? v : 15));
+    }
+    function spClimaxRate() {
+      const win = spClimaxWindowSec() * 1000;
+      const now = Date.now();
+      const times = window.spClimaxTimes || [];
+      while (times.length && times[0] < now - win) times.shift();
+      return times.length;
+    }
+    function spClimaxThreshold() {
+      const s = (typeof sensitivity !== "undefined" ? sensitivity : 72);
+      return Math.max(2, Math.round(10 * (1 - (s / 100) * 0.78)));
+    }
+    function spClimaxBoost() {
+      return Math.min(0.22, (spClimaxRate() / Math.max(1, spClimaxThreshold())) * 0.12);
+    }
+    function spWaveLineWidth() {
+      const v = Number(document.getElementById("cfgWaveWidth")?.value || 2.5);
+      return Math.max(1, Math.min(6, isFinite(v) ? v : 2.5));
+    }
+    function spClimaxCheck() {
+      try {
+        const cv = document.getElementById("connectView");
+        if (cv && !cv.classList.contains("hidden")) return; // 未接続なら検知しない
+        const rate = spClimaxRate();
+        const thr = spClimaxThreshold();
+        if (rate < thr) return;
+        const now = Date.now();
+        if (now - spClimaxLastAt < spClimaxCooldownSec() * 1000) return;
+        const autoBtn = document.getElementById("btnAutoMark");
+        if (!autoBtn || !autoBtn.classList.contains("accent")) return; // 自動マークOFFなら検知しない
+        spClimaxLastAt = now;
+        window.spClimaxLastFireAt = now;
+        spClimaxFlashUntil = now + 3000;
+        if (document.getElementById("cfgAutoChapter")?.checked !== false) {
+          if (typeof addMarkerRow === "function") addMarkerRow("[🔥盛り上がり検知]", "盛り上がりピーク");
+        }
+        if (document.getElementById("cfgSe")?.checked !== false && typeof playChime === "function") playChime();
+        if (typeof showToast === "function") showToast("🔥 盛り上がりを検知しました（" + rate + "件/" + spClimaxWindowSec() + "秒）");
+      } catch (e) {}
+    }
+    window.spClimaxRate = spClimaxRate;
+    window.spClimaxThreshold = spClimaxThreshold;
+    window.spClimaxCheck = spClimaxCheck;
+    window.spClimaxLastFireAt = 0;
+    setInterval(spClimaxCheck, 1000);
+
 
     const basePoints = [
       0.22, 0.28, 0.25, 0.36, 0.24, 0.35, 0.26, 0.24, 0.62, 0.30,
@@ -1247,7 +1396,7 @@
 
         const stepX = w / (basePoints.length - 1);
         const pts = basePoints.map((val, idx) => {
-          const waveMod = Math.sin(phase + idx * 0.55) * 0.035;
+          const waveMod = Math.sin(phase + idx * 0.55) * 0.035 + spClimaxBoost();
           const v = Math.max(0.08, Math.min(0.92, val + waveMod));
           return { x: idx * stepX, y: h - v * h * 0.88 };
         });
@@ -1276,7 +1425,7 @@
           ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
         }
         ctx.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
-        ctx.strokeStyle = lineGrad; ctx.lineWidth = 2.5;
+        ctx.strokeStyle = (Date.now() < spClimaxFlashUntil) ? "#f43f5e" : lineGrad; ctx.lineWidth = spWaveLineWidth();
         ctx.shadowColor = "rgba(34,211,238,0.45)"; ctx.shadowBlur = 8;
         ctx.stroke(); ctx.shadowBlur = 0;
 
@@ -1297,7 +1446,10 @@
       const h = String(Math.floor(sec / 3600)).padStart(2, "0");
       const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
       const s = String(sec % 60).padStart(2, "0");
-      return `${h}:${m}:${s}`;
+      if (document.getElementById("cfgTimeFmt")?.value === "ms") {
+        return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + s;
+      }
+      return h + ":" + m + ":" + s;
     }
 
     const sampleChats = [
@@ -1328,7 +1480,7 @@
             const showTr = document.getElementById("cfgTrans")?.checked && item.trans;
             line.innerHTML = `<span class="u">${item.user}:</span> ${item.text}${showTr ? `<span class="tr">${item.trans}</span>` : ""}`;
             ovChat.appendChild(line);
-            if (ovChat.children.length > 5) ovChat.removeChild(ovChat.firstChild);
+            while (ovChat.children.length > spChatMaxLines()) ovChat.removeChild(ovChat.firstChild);
           }
           const kws = (document.getElementById("cfgKeywords")?.value || "").split(",").map(s => s.trim()).filter(Boolean);
           if (document.getElementById("cfgFx")?.checked && kws.some(k => item.text.includes(k))) {
@@ -1412,8 +1564,12 @@
     });
     document.getElementById("btnTestSe").addEventListener("click", playChime);
     document.getElementById("btnCopyObsUrl").addEventListener("click", () => {
-      navigator.clipboard?.writeText("http://localhost:8080/overlay.html");
-      showToast("📋 OBSブラウザソース用URLをコピーしました");
+      const url = window.location.href.split("#")[0] + "#overlay";
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(url).then(function () { showToast("📋 OBSブラウザソース用URLをコピーしました"); }, function () { showToast("⚠️ コピーできませんでした: " + url); });
+      } else {
+        showToast("📋 OBS用URL: " + url);
+      }
     });
     document.getElementById("btnDisconnect").addEventListener("click", () => {
       modal.classList.add("hidden");
@@ -1455,7 +1611,7 @@
       const customVal = document.getElementById(cfg.inputId)?.value.trim();
       const title = customVal || cfg.defaultTitle;
       addMarkerRow(cfg.tag, title);
-      if (document.getElementById("cfgSe")?.checked !== false) playChime();
+      if (document.getElementById("cfgSe")?.checked !== false && document.getElementById("cfgHotkeySe")?.checked !== false) playChime();
       triggerCommentFx(`[${keyNum}] ${title}`);
 
       const chip = document.querySelector(`#hotkeyBar .hk-chip[data-key="${keyNum}"]`);
@@ -2446,27 +2602,126 @@
         .replace(/\{message\}/g, msgStr);
     }
 
-    function playDonationChime(isHighTier) {
+    // ---- 投げ銭サウンドのカスタマイズ（v2.0.5） ----
+    // 通常/高額それぞれ音を選べる。プリセットはWebAudioシンセ（オフライン可）、
+    // 「カスタム」は使用者の音声ファイル（mp3/wav/oggなど）を鳴らす。
+    // 音量はマスター音量(cfgSeVol)に投げ銭SE音量(cfgDonationSoundVol)を掛け合わせる。
+    var SP_DONATION_MAX_STORE_CHARS = 2500000; // 一般通知音のカスタム音声と同じ上限
+    var SP_DONATION_PRESETS = {
+      coin: { notes: [987.77, 1318.51], type: "sine", gap: 0.09, dur: 0.35 },
+      chime: { notes: [659.25, 880.0], type: "sine", gap: 0.12, dur: 0.32 },
+      bell: { notes: [1046.5, 783.99], type: "sine", gap: 0.14, dur: 0.35 },
+      piano: { notes: [523.25, 659.25, 783.99], type: "triangle", gap: 0.11, dur: 0.35 }
+    };
+    var donationAudioDataUrl = null;
+    var donationAudioFileName = "";
+    function spDonationSeVolFrac() {
+      var m = Number(document.getElementById("cfgSeVol") ? document.getElementById("cfgSeVol").value : 65);
+      if (!isFinite(m)) m = 65;
+      return Math.max(0, Math.min(1, m / 100));
+    }
+    function spDonationVolScale() {
+      var v = Number(document.getElementById("cfgDonationSoundVol") ? document.getElementById("cfgDonationSoundVol").value : 100);
+      if (!isFinite(v)) v = 100;
+      return Math.max(0, Math.min(1, v / 100));
+    }
+    function spDonationPresetId(isHighTier) {
+      var el = document.getElementById(isHighTier ? "cfgDonationSoundHigh" : "cfgDonationSoundNormal");
+      var v = el ? el.value : "fanfare";
+      return v || "fanfare";
+    }
+    function spPlayDonationPresetNotes(presetId, isHighTier, vol) {
+      var preset = SP_DONATION_PRESETS[presetId];
+      if (!preset) return false;
       try {
-        if (document.getElementById("cfgDonationSe")?.checked === false) return;
-        // howler-js：ファンファーレで鳴らせたらここで終わり（鳴らせなければ下のWebAudioへ）
-        if (typeof window.spPlayTipSound === "function" && window.spPlayTipSound(isHighTier)) return;
-        const vol = (Number(document.getElementById("cfgSeVol")?.value || 65) / 100) * 0.25;
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const notes = isHighTier ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 880, 1174.66];
-        notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          const startAt = ctx.currentTime + i * 0.08;
-          osc.type = isHighTier ? "triangle" : "sine";
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        var notes = preset.notes.slice();
+        if (isHighTier) notes.push(notes[notes.length - 1] * 2); // 高額は1オクターブ上の音を1つ追加
+        notes.forEach(function(freq, i) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          var startAt = ctx.currentTime + i * preset.gap;
+          osc.type = preset.type;
           osc.frequency.setValueAtTime(freq, startAt);
           gain.gain.setValueAtTime(Math.max(0.001, vol), startAt);
-          gain.gain.exponentialRampToValueAtTime(0.0008, startAt + 0.28);
+          gain.gain.exponentialRampToValueAtTime(0.0008, startAt + preset.dur);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(startAt);
-          osc.stop(startAt + 0.3);
+          osc.stop(startAt + preset.dur + 0.05);
         });
+        return true;
+      } catch (e) { return false; }
+    }
+    function spPlayDonationCustomAudio(isHighTier, volScale) {
+      if (!donationAudioDataUrl) return false;
+      try {
+        var audio = new Audio(donationAudioDataUrl);
+        var base = (isHighTier ? 0.9 : 0.55) * spDonationSeVolFrac() + 0.05;
+        audio.volume = Math.max(0, Math.min(1, base * volScale));
+        audio.play().catch(function() {});
+        return true;
+      } catch (e) { return false; }
+    }
+    // テスト・設定画面からの操作用
+    window.spSetDonationCustomAudio = function(dataUrl, fileName) {
+      donationAudioDataUrl = dataUrl || null;
+      donationAudioFileName = fileName || "";
+      var lbl = document.getElementById("donationAudioName");
+      if (lbl) { lbl.textContent = donationAudioFileName; lbl.title = donationAudioFileName; }
+    };
+    window.spClearDonationCustomAudio = function() {
+      donationAudioDataUrl = null;
+      donationAudioFileName = "";
+      var lbl = document.getElementById("donationAudioName");
+      if (lbl) { lbl.textContent = ""; lbl.title = ""; }
+      var input = document.getElementById("cfgDonationAudioFile");
+      if (input) input.value = "";
+    };
+    window.spGetDonationCustomAudio = function() {
+      return { dataUrl: donationAudioDataUrl, fileName: donationAudioFileName };
+    };
+    window.spDonationLastPlayed = null;
+    function playDonationChime(isHighTier, opts) {
+      try {
+        var preview = !!(opts && opts.preview);
+        if (!preview && document.getElementById("cfgDonationSe")?.checked === false) return;
+        var preset = spDonationPresetId(isHighTier);
+        var scale = spDonationVolScale();
+        var seVol = spDonationSeVolFrac();
+        var via = "";
+        if (preset === "custom") {
+          if (spPlayDonationCustomAudio(isHighTier, scale)) via = "custom";
+          else preset = "fanfare"; // ファイル未設定なら既定のファンファーレへ
+        }
+        if (!via && preset !== "fanfare") {
+          if (spPlayDonationPresetNotes(preset, isHighTier, (seVol * 0.25) * scale)) via = "preset";
+          else preset = "fanfare";
+        }
+        if (!via) {
+          // ファンファーレ（既定）：HowlerのWAVが鳴ればそれ、ダメなら従来のWebAudioトーン
+          if (typeof window.spPlayTipSound === "function" && window.spPlayTipSound(isHighTier, scale)) via = "fanfare-howl";
+          else {
+            var vol = (seVol * 0.25) * scale;
+            var ctx = new (window.AudioContext || window.webkitAudioContext)();
+            var notes = isHighTier ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 880, 1174.66];
+            notes.forEach(function(freq, i) {
+              var osc = ctx.createOscillator();
+              var gain = ctx.createGain();
+              var startAt = ctx.currentTime + i * 0.08;
+              osc.type = isHighTier ? "triangle" : "sine";
+              osc.frequency.setValueAtTime(freq, startAt);
+              gain.gain.setValueAtTime(Math.max(0.001, vol), startAt);
+              gain.gain.exponentialRampToValueAtTime(0.0008, startAt + 0.28);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(startAt);
+              osc.stop(startAt + 0.3);
+            });
+            via = "fanfare-webaudio";
+          }
+        }
+        window.spDonationLastPlayed = { preset: preset, tier: isHighTier ? "high" : "normal", via: via };
       } catch (e) {}
     }
 
@@ -2523,7 +2778,7 @@
         const amtStr = data.amountLabel || (amtNum > 0 ? `¥${amtNum.toLocaleString("ja-JP")}` : "SUPER CHAT");
         line.innerHTML = `<span class="u" style="color:#fbbf24;">💎 ${data.user || "@supporter"} (${amtStr}):</span> ${data.message || ""}`;
         ovChat.appendChild(line);
-        if (ovChat.children.length > 5) ovChat.removeChild(ovChat.firstChild);
+        while (ovChat.children.length > spChatMaxLines()) ovChat.removeChild(ovChat.firstChild);
       }
 
       playDonationChime(isHighTier);
@@ -2564,6 +2819,45 @@
       window.triggerDonationFx(pick);
     });
 
+    // ---- 投げ銭サウンドのカスタマイズ：試聴・音量表示・ファイル選択（v2.0.5） ----
+    document.getElementById("btnTestDonationSoundNormal")?.addEventListener("click", function() {
+      playDonationChime(false, { preview: true });
+    });
+    document.getElementById("btnTestDonationSoundHigh")?.addEventListener("click", function() {
+      playDonationChime(true, { preview: true });
+    });
+    document.getElementById("cfgDonationSoundVol")?.addEventListener("input", function(e) {
+      var lbl = document.getElementById("cfgDonationSoundVolVal");
+      if (lbl) lbl.textContent = String(e.target.value);
+    });
+    var _donPickBtn = document.getElementById("btnPickDonationAudio");
+    var _donFileInput = document.getElementById("cfgDonationAudioFile");
+    if (_donPickBtn && _donFileInput) {
+      _donPickBtn.addEventListener("click", function() { _donFileInput.click(); });
+      _donFileInput.addEventListener("change", function(e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function() {
+          window.spSetDonationCustomAudio(reader.result, file.name);
+          var selN = document.getElementById("cfgDonationSoundNormal");
+          var selH = document.getElementById("cfgDonationSoundHigh");
+          if (selN && selH && selN.value !== "custom" && selH.value !== "custom") selN.value = "custom";
+          if (typeof savePrefsToStorage === "function") savePrefsToStorage();
+          if (reader.result && reader.result.length > SP_DONATION_MAX_STORE_CHARS) {
+            if (typeof showToast === "function") showToast("💎 音声ファイルが大きいため、このセッションのみ有効です: " + file.name);
+          } else if (typeof showToast === "function") {
+            showToast("💎 投げ銭のカスタム音声を読み込みました: " + file.name);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    document.getElementById("btnClearDonationAudio")?.addEventListener("click", function() {
+      window.spClearDonationCustomAudio();
+      if (typeof savePrefsToStorage === "function") savePrefsToStorage();
+    });
+
     // collectPrefs / loadPrefsFromStorage に投げ銭設定を追加
     if (typeof window.collectPrefs === "function") {
       const _origCollectDon = window.collectPrefs;
@@ -2576,7 +2870,12 @@
           seEnabled: document.getElementById("cfgDonationSe")?.checked !== false,
           silenceSound: document.getElementById("cfgSilenceSound")?.checked !== false,
           template: document.getElementById("cfgDonationTpl")?.value || "💎 {user} ({amount}) {message}",
-          highTierYen: Number(document.getElementById("cfgDonationHighTier")?.value || 5000)
+          highTierYen: Number(document.getElementById("cfgDonationHighTier")?.value || 5000),
+          soundNormal: document.getElementById("cfgDonationSoundNormal")?.value || "fanfare",
+          soundHigh: document.getElementById("cfgDonationSoundHigh")?.value || "fanfare",
+          soundVol: (function() { var v = Number(document.getElementById("cfgDonationSoundVol") ? document.getElementById("cfgDonationSoundVol").value : 100); return isFinite(v) ? v : 100; })(),
+          customAudioDataUrl: (donationAudioDataUrl && donationAudioDataUrl.length <= SP_DONATION_MAX_STORE_CHARS) ? donationAudioDataUrl : null,
+          customAudioFileName: (donationAudioDataUrl && donationAudioDataUrl.length <= SP_DONATION_MAX_STORE_CHARS) ? (donationAudioFileName || "") : ""
         };
         return base;
       };
@@ -2613,6 +2912,25 @@
             }
             if (typeof d.highTierYen === "number" && document.getElementById("cfgDonationHighTier")) {
               document.getElementById("cfgDonationHighTier").value = String(d.highTierYen);
+            }
+            if (d.soundNormal && document.getElementById("cfgDonationSoundNormal")) {
+              document.getElementById("cfgDonationSoundNormal").value = d.soundNormal;
+            }
+            if (d.soundHigh && document.getElementById("cfgDonationSoundHigh")) {
+              document.getElementById("cfgDonationSoundHigh").value = d.soundHigh;
+            }
+            if (typeof d.soundVol === "number" && document.getElementById("cfgDonationSoundVol")) {
+              document.getElementById("cfgDonationSoundVol").value = String(d.soundVol);
+              var _donVolLbl = document.getElementById("cfgDonationSoundVolVal");
+              if (_donVolLbl) _donVolLbl.textContent = String(d.soundVol);
+            }
+            if (d.customAudioDataUrl) {
+              donationAudioDataUrl = d.customAudioDataUrl;
+            }
+            if (d.customAudioFileName) {
+              donationAudioFileName = d.customAudioFileName;
+              var _donNameLbl = document.getElementById("donationAudioName");
+              if (_donNameLbl) { _donNameLbl.textContent = donationAudioFileName; _donNameLbl.title = donationAudioFileName; }
             }
           }
         } catch (e) {}
@@ -2731,6 +3049,137 @@
     }
 
     // 外部・チャット受信からプラットフォーム指定でコメントを追加できるAPI
+    // ===== 本物の翻訳（無料API・キー不要） =====
+    // MyMemory（公開無料API・CORS対応）を第一候補、Googleの無料エンドポイントを予備にする。
+    // どちらも非公式の無料枠で、失敗したら翻訳なし（クラッシュしない）。1エンドポイントが
+    // 3回連続で失敗したら5分間そのエンドポイントを使わない。同じ文はキャッシュする。
+    const SP_TRANS_CACHE = new Map();
+    const SP_TRANS_INFLIGHT = new Map();
+    const SP_TRANS_DEAD = {};
+    function spTransHasJapanese(s) { return /[ぁ-んァ-ン一-鿿々〆〤]/.test(s || ""); }
+    function spTransLooksForeign(s) { return /[a-zA-Z]/.test(s || "") && !spTransHasJapanese(s); }
+    async function spTransViaMyMemory(text, lang) {
+      const pair = lang === "en" ? null : "en|" + (lang === "zh" ? "zh-CN" : lang);
+      if (!pair) throw new Error("mymemory skip en");
+      const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=" + encodeURIComponent(pair);
+      const r = await fetch(url);
+      if (!r.ok) throw new Error("mymemory " + r.status);
+      const j = await r.json();
+      const t = j && j.responseData && j.responseData.translatedText;
+      if (!t || /MYMEMORY WARNING/.test(t)) throw new Error("mymemory quota");
+      return t;
+    }
+    async function spTransViaGtx(text, lang) {
+      const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + encodeURIComponent(lang) + "&dt=t&q=" + encodeURIComponent(text);
+      const r = await fetch(url);
+      if (!r.ok) throw new Error("gtx " + r.status);
+      const j = await r.json();
+      if (!Array.isArray(j) || !Array.isArray(j[0])) throw new Error("gtx shape");
+      const t = j[0].map(function (seg) { return seg && seg[0]; }).filter(Boolean).join("");
+      if (!t) throw new Error("gtx empty");
+      return t;
+    }
+    async function spTranslateText(text, lang) {
+      const key = lang + "\n" + text;
+      if (SP_TRANS_CACHE.has(key)) return SP_TRANS_CACHE.get(key);
+      if (SP_TRANS_INFLIGHT.has(key)) return SP_TRANS_INFLIGHT.get(key);
+      const p = (async function () {
+        const now = Date.now();
+        if (!SP_TRANS_DEAD.mymemory || now > SP_TRANS_DEAD.mymemory) {
+          try {
+            const t = await spTransViaMyMemory(text, lang);
+            SP_TRANS_CACHE.set(key, t);
+            if (SP_TRANS_CACHE.size > 200) SP_TRANS_CACHE.delete(SP_TRANS_CACHE.keys().next().value);
+            return t;
+          } catch (e) { SP_TRANS_DEAD.mymemory = Date.now() + 300000; }
+        }
+        if (!SP_TRANS_DEAD.gtx || now > SP_TRANS_DEAD.gtx) {
+          try {
+            const t = await spTransViaGtx(text, lang);
+            SP_TRANS_CACHE.set(key, t);
+            if (SP_TRANS_CACHE.size > 200) SP_TRANS_CACHE.delete(SP_TRANS_CACHE.keys().next().value);
+            return t;
+          } catch (e) { SP_TRANS_DEAD.gtx = Date.now() + 300000; }
+        }
+        return null;
+      })();
+      SP_TRANS_INFLIGHT.set(key, p);
+      try { return await p; } finally { SP_TRANS_INFLIGHT.delete(key); }
+    }
+    function spMaybeTranslate(line, text) {
+      try {
+        if (!text || !spTransLooksForeign(text)) return;
+        if (document.getElementById("optAutoTranslate")?.checked === false) return;
+        if (document.getElementById("cfgTrans")?.checked !== true) return;
+        const lang = document.getElementById("cfgLang")?.value || "ja";
+        const prefix = document.getElementById("cfgTransPrefix")?.value || "[翻訳]";
+        spTranslateText(text, lang).then(function (t) {
+          if (!t || !line.isConnected) return;
+          if (document.getElementById("cfgTrans")?.checked !== true) return;
+          if (line.querySelector(".tr")) return;
+          const span = document.createElement("span");
+          span.className = "tr";
+          span.textContent = prefix + " " + t;
+          line.appendChild(span);
+        }).catch(function () {});
+      } catch (e) {}
+    }
+    window.spTranslateText = spTranslateText;
+    window.spMaybeTranslate = spMaybeTranslate;
+    // ===== OBSオーバーレイ（#overlay）: localStorage経由で実配信のチャットを別窓へ送る =====
+    // サーバー不要。メイン画面が実配信のチャットを localStorage の最新30件へ書き込み、
+    // #overlay で開いた別インスタンス（OBSブラウザソース）がそれを表示する。
+    const SP_OVERLAY_KEY = "StreamPulse_v2_OverlayChat_v1";
+    function spOverlayEscape(s) {
+      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function spOverlayBroadcast(user, text, plat) {
+      try {
+        if (window.spUseRealChat !== true) return;
+        const raw = localStorage.getItem(SP_OVERLAY_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        arr.push({ u: user, t: text, p: plat || "", ts: Date.now() });
+        while (arr.length > 30) arr.shift();
+        localStorage.setItem(SP_OVERLAY_KEY, JSON.stringify(arr));
+      } catch (e) {}
+    }
+    function spOverlayRender() {
+      const ovChat = document.getElementById("ovChatFeed");
+      if (!ovChat) return;
+      let arr = [];
+      try { arr = JSON.parse(localStorage.getItem(SP_OVERLAY_KEY) || "[]") || []; } catch (e) {}
+      ovChat.innerHTML = "";
+      if (!arr.length) {
+        ovChat.innerHTML = '<div style="color:var(--text-2);">OBSオーバーレイ待機中… メイン画面で配信に接続すると、ここにコメントが表示されます。</div>';
+        return;
+      }
+      arr.forEach(function (it) {
+        const line = document.createElement("div");
+        line.innerHTML = '<span class="u">' + spOverlayEscape(it.u) + ':</span> ' + spOverlayEscape(it.t);
+        ovChat.appendChild(line);
+      });
+    }
+    window.spOverlayRender = spOverlayRender;
+    (function spOverlayInit() {
+      try {
+        if (!window.location || window.location.hash !== "#overlay") return;
+        document.body.classList.add("overlay-mode");
+        const card = document.getElementById("previewBox")?.closest("section.card");
+        if (card) card.classList.add("overlay-card");
+        const cv = document.getElementById("connectView");
+        if (cv) cv.style.display = "none";
+        const mb = document.getElementById("appMenubar");
+        if (mb) mb.style.display = "none";
+        const hd = document.querySelector("header");
+        if (hd) hd.style.display = "none";
+        const toast = document.getElementById("toast");
+        if (toast) toast.style.display = "none";
+        document.querySelectorAll("section.card:not(.overlay-card)").forEach(function (el) { el.style.display = "none"; });
+        spOverlayRender();
+        window.addEventListener("storage", function (e) { if (e.key === SP_OVERLAY_KEY) spOverlayRender(); });
+        setInterval(spOverlayRender, 2000);
+      } catch (e) {}
+    })();
     window.pushPlatformChatMessage = function(payload) {
       const data = payload || {};
       const plat = normalizePlatform(data.platform, data.user, data.text);
@@ -2747,9 +3196,11 @@
         line.innerHTML = `${getPlatformBadgeHtml(plat)}<span class="u">${user}:</span> ${text}${showTr ? `<span class="tr">${trans}</span>` : ""}`;
         applyPlatformFilterToElement(line);
         ovChat.appendChild(line);
-        while (ovChat.children.length > 5) {
+        while (ovChat.children.length > spChatMaxLines()) {
           ovChat.removeChild(ovChat.firstChild);
         }
+        spMaybeTranslate(line, text);
+        spOverlayBroadcast(user, text, plat);
       }
     };
 
@@ -3495,8 +3946,7 @@
     </div>
 
     <div class="cm-stage" id="cmStage">
-      <div class="cm-chat-list" id="cmChatList"></div>
-      <div class="cm-q-list" id="cmQuestionList"></div>
+      ${spThemeStageHtml()}
     </div>
 
     <form class="cm-footer" id="cmSendForm">
@@ -3505,6 +3955,14 @@
     </form>
     <button type="button" class="cm-close-float" id="cmCloseFloat" title="閉じる">✕</button>
   </div>
+  <script>
+    window.addEventListener("message", function (e) {
+      var d = e.data || {};
+      if (d && typeof d.type === "string" && d.type.indexOf("sp-theme-") === 0 && window.opener) {
+        try { window.opener.postMessage(d, "*"); } catch (err) {}
+      }
+    });
+  <\/script>
 </body>
 </html>`;
     }
@@ -3512,6 +3970,7 @@
     function renderCommentStageIntoMiniWin() {
       const win = window.spCommentMiniWindow;
       if (!win || win.closed) return;
+      if (typeof spThemeGetActive === "function" && spThemeGetActive()) return; // テーマ表示中はテーマ側が描画する
       try {
         const doc = win.document;
         const chatListEl = doc.getElementById("cmChatList");
@@ -3550,7 +4009,9 @@
             const count = item.querySelector(".q-count")?.textContent || "";
             const badgeHtml = badge ? `<span style="font-size:11px;padding:2px 7px;border-radius:4px;background:rgba(34,211,238,0.16);color:#67e8f9;font-weight:700;white-space:nowrap;">${badge}</span>` : "";
             const countHtml = count ? `<span style="font-size:11px;color:#94a3b8;font-weight:700;white-space:nowrap;">${count}</span>` : "";
-            return `<div class="cm-q-card"><div>${txt}</div>${badgeHtml}${countHtml}</div>`;
+            const cat = item.querySelector(".q-cat")?.textContent || item.dataset.qcat || "";
+            const catHtml = cat ? `<span style="font-size:11px;padding:2px 6px;border-radius:4px;background:rgba(167,139,250,0.16);color:#c4b5fd;font-weight:700;white-space:nowrap;">${cat}</span>` : "";
+            return `<div class="cm-q-card"><div>${txt}</div>${catHtml}${badgeHtml}${countHtml}</div>`;
           }).join("");
         }
 
@@ -3593,7 +4054,7 @@
         fxEl.className = "cm-fx-toast";
         fxEl.textContent = "✨ 88888888 神プレイ！！";
         doc.body.appendChild(fxEl);
-        setTimeout(() => { try { fxEl.remove(); } catch (e) {} }, 1700);
+        setTimeout(() => { try { fxEl.remove(); } catch (e) {} }, (typeof window.spFxDur === "function" ? window.spFxDur() : 1800));
       });
 
       doc.getElementById("cmSeBtn")?.addEventListener("click", () => {
@@ -3682,6 +4143,7 @@
 
       bindMiniWindowControls();
       renderCommentStageIntoMiniWin();
+      if (typeof spThemeSetupMiniFrame === "function") spThemeSetupMiniFrame(win);
 
       if (btn) {
         btn.classList.add("comment-win-active");
@@ -4205,6 +4667,236 @@
       const norm = (typeof spNormalizeForNg === "function") ? spNormalizeForNg(text || "") : (text || "");
       return String(norm).replace(/[\s？?！!。、.,]+/g, "");
     }
+
+    // ===== コンセプト強化(1) チャットのムード（sentimentスキル流） =====
+    // sentimentライブラリの英語リストは日本語チャットを 0 点にしてしまうため（検証済み）、
+    // ライブラリ自体は使わず、同スキル推奨の「日本語ワードリスト＋絵文字」方式を内蔵する。
+    // 依存なし・オフライン可。盛り上がりの「量」に「向き」を足す。
+    const SP_MOOD_POS = { "草": 1, "www": 1, "神": 2, "最高": 2, "すごい": 1, "すげえ": 1, "やばい": 1, "楽しい": 1, "おもろい": 1, "面白い": 1, "好き": 1, "すき": 1, "かわいい": 1, "かっこいい": 1, "ナイス": 1, "天才": 2, "優勝": 2, "888": 1, "ありがとう": 1, "おつかれ": 1, "お疲れ": 1, "笑": 1, "大好き": 2, "神回": 2 };
+    const SP_MOOD_NEG = { "つまらない": -1, "つまらん": -1, "微妙": -1, "飽きた": -1, "最悪": -2, "ひどい": -1, "うざい": -1, "きもい": -1, "ダメ": -1, "だめ": -1, "残念": -1, "悲しい": -1, "つらい": -1, "辛い": -1, "帰れ": -1, "クソ": -1, "ゴミ": -1, "しょぼい": -1 };
+    const SP_MOOD_POS_EMOJI = ["😂", "🤣", "😍", "👍", "🔥", "🎉", "✨", "🥰", "😊", "❤️", "♥", "💯", "👏", "🙌"];
+    const SP_MOOD_NEG_EMOJI = ["😡", "🤬", "💢", "😢", "😭", "😞", "😤", "👎"];
+    function spMoodScore(text) {
+      if (!text) return 0;
+      let s = 0;
+      for (const w in SP_MOOD_POS) if (text.indexOf(w) !== -1) s += SP_MOOD_POS[w];
+      for (const w in SP_MOOD_NEG) if (text.indexOf(w) !== -1) s += SP_MOOD_NEG[w];
+      for (const e of SP_MOOD_POS_EMOJI) if (text.indexOf(e) !== -1) s += 1;
+      for (const e of SP_MOOD_NEG_EMOJI) if (text.indexOf(e) !== -1) s -= 1;
+      return Math.max(-5, Math.min(5, s));
+    }
+    let spMoodRecent = [];
+    let spMoodBand = "";
+    function spMoodAvg() {
+      if (!spMoodRecent.length) return 0;
+      return spMoodRecent.reduce(function (a, b) { return a + b; }, 0) / spMoodRecent.length;
+    }
+    function spMoodLabel() {
+      const avg = spMoodAvg();
+      if (!spMoodRecent.length) return "😐 ムード: まだデータなし";
+      if (avg >= 0.5) return "😊 ムード: ポジティブ";
+      if (avg <= -0.5) return "😟 ムード: ネガティブ寄り";
+      return "😐 ムード: ニュートラル";
+    }
+    function spMoodUpdate(text) {
+      spMoodRecent.push(spMoodScore(text));
+      if (spMoodRecent.length > 20) spMoodRecent.shift();
+      const band = spMoodLabel();
+      if (band !== spMoodBand) {
+        spMoodBand = band;
+        const el = document.getElementById("spMoodLabel");
+        if (el) el.textContent = band;
+      }
+    }
+    window.spMoodScore = spMoodScore;
+    window.spMoodAvg = spMoodAvg;
+    window.spMoodLabel = spMoodLabel;
+    window.spMoodUpdate = spMoodUpdate;
+
+
+    // ===== コンセプト強化(2) 質問カテゴリ（kuromojiスキルの疑問詞ルール） =====
+    // spIsQuestion の判定パターンと同じ疑問詞で、質問を「いつ／どこ／誰／なぜ／何／どう／その他」に分ける。
+    function spQuestionCategory(text) {
+      const t = (text || "");
+      if (/いつ|何時/.test(t)) return "いつ";
+      if (/どこ|どちら|どっち/.test(t)) return "どこ";
+      if (/誰|だれ|どなた/.test(t)) return "誰";
+      if (/なぜ|どうして|なんで/.test(t)) return "なぜ";
+      if (/なに|何/.test(t)) return "何";
+      if (/どうやって|どうすれば|どうする|方法|やり方|どう/.test(t)) return "どう";
+      return "その他";
+    }
+    window.spQuestionCategory = spQuestionCategory;
+
+
+    // ===== コンセプト強化(3) 過去配信チャットの取り込み分析 =====
+    // chat-downloader（YouTube/Twitch）と TwitchDownloader の chat.json を読み込み、
+    // StreamPulseが観ていなかった配信も「30秒ごとの盛り上がりピーク＋質問＋活発な視聴者」で振り返る。
+    // アプリは外部ツールを呼ばない。配信後に取得したJSONファイルをここで選ぶだけ。
+    // 対応形式は自分の配信のチャットのみ（他人の配信の無断利用はしないこと）。
+    function spReviewFmtTime(sec) {
+      sec = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+      const mm = String(m).padStart(2, "0"), ss = String(s).padStart(2, "0");
+      return h > 0 ? h + ":" + mm + ":" + ss : mm + ":" + ss;
+    }
+    function spReviewEscape(s) {
+      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function spReviewParseChatFile(data) {
+      let items = [];
+      try {
+        if (Array.isArray(data)) {
+          // chat-downloader 形式：[{time_in_seconds, message, author:{name}}]
+          items = data.map(function (it) {
+            return {
+              t: Number(it.time_in_seconds != null ? it.time_in_seconds : (it.time != null ? it.time : (it.timestamp != null ? it.timestamp : 0))) || 0,
+              text: String(it.message != null ? it.message : (it.text != null ? it.text : (it.body != null ? it.body : ""))),
+              user: String((it.author && it.author.name) || it.author || it.user || it.userName || "名無し")
+            };
+          });
+        } else if (data && Array.isArray(data.comments)) {
+          // TwitchDownloader 形式：{comments:[{content_offset_seconds, commenter:{display_name}, message:{body}}]}
+          items = data.comments.map(function (c) {
+            return {
+              t: Number(c.content_offset_seconds != null ? c.content_offset_seconds : 0) || 0,
+              text: String((c.message && c.message.body) || c.body || ""),
+              user: String((c.commenter && (c.commenter.display_name || c.commenter.name)) || "名無し")
+            };
+          });
+        } else {
+          return null;
+        }
+      } catch (e) { return null; }
+      items = items.filter(function (it) { return it.text; });
+      if (!items.length) return null;
+      return items;
+    }
+    function spReviewAnalyze(items) {
+      const buckets = {};
+      const minuteBuckets = [];
+      const users = {};
+      const questions = [];
+      items.forEach(function (it) {
+        const b = Math.floor(it.t / 30);
+        buckets[b] = (buckets[b] || 0) + 1;
+        const bi = Math.floor(it.t / 60);
+        while (minuteBuckets.length <= bi) minuteBuckets.push(0);
+        minuteBuckets[bi]++;
+        users[it.user] = (users[it.user] || 0) + 1;
+        if (typeof spIsQuestion === "function" && spIsQuestion(it.text)) {
+          questions.push({ t: it.t, user: it.user, text: it.text, cat: (typeof spQuestionCategory === "function" ? spQuestionCategory(it.text) : "その他") });
+        }
+      });
+      const peaks = Object.keys(buckets).map(function (k) { return { start: Number(k) * 30, count: buckets[k] }; })
+        .sort(function (a, b) { return b.count - a.count; }).slice(0, 5);
+      const topChatters = Object.keys(users).map(function (u) { return [u, users[u]]; })
+        .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5);
+      return { total: items.length, peaks: peaks, topChatters: topChatters, questions: questions.slice(0, 20), questionTotal: questions.length, minuteBuckets: minuteBuckets };
+    }
+    let spReviewChartInstance = null;
+    function spReviewRenderChart(minuteBuckets) {
+      const canvas = document.getElementById("spReviewChart");
+      if (!canvas) return;
+      if (!minuteBuckets || !minuteBuckets.length || minuteBuckets.every(function (c) { return c === 0; })) return;
+      if (typeof window.Chart === "undefined") {
+        if (window.__spReviewChartLoading) return;
+        window.__spReviewChartLoading = true;
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js";
+        s.onload = function () { window.__spReviewChartLoading = false; spReviewRenderChart(minuteBuckets); };
+        s.onerror = function () { window.__spReviewChartLoading = false; };
+        document.head.appendChild(s);
+        return;
+      }
+      try {
+        if (spReviewChartInstance) { spReviewChartInstance.destroy(); spReviewChartInstance = null; }
+        spReviewChartInstance = new window.Chart(canvas, {
+          type: "bar",
+          data: {
+            labels: minuteBuckets.map(function (_, i) { return i + "分"; }),
+            datasets: [{ label: "チャット数", data: minuteBuckets, backgroundColor: "#22d3ee", borderWidth: 0 }]
+          },
+          options: {
+            animation: false,
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+          }
+        });
+      } catch (e) {}
+    }
+    function spReviewRenderResult(res) {
+      const box = document.getElementById("spReviewImportResult");
+      if (!box || !res) return;
+      let html = "<p><b>📥 取り込み完了：</b>" + res.total + "件のチャットを分析しました</p>";
+      html += "<div style=\"margin:6px 0 10px;height:140px;\"><canvas id=\"spReviewChart\" height=\"120\"></canvas></div>";
+      html += "<strong>🔥 盛り上がりピーク（30秒区切り TOP5）</strong><ul class=\"report-list\">";
+      if (res.peaks && res.peaks.length) {
+        const max = res.peaks[0].count || 1;
+        res.peaks.forEach(function (p) {
+          const bar = "▓".repeat(Math.max(1, Math.round(p.count / max * 16)));
+          html += "<li>" + spReviewFmtTime(p.start) + "〜 " + p.count + "件 " + bar + "</li>";
+        });
+      } else { html += "<li>なし</li>"; }
+      html += "</ul>";
+      html += "<strong>❓ 拾えた質問 " + res.questionTotal + "件（表示は最大20件）</strong><ul class=\"report-list\">";
+      if (res.questions && res.questions.length) {
+        res.questions.forEach(function (q) {
+          html += "<li>[" + spReviewFmtTime(q.t) + "] [" + spReviewEscape(q.cat) + "] " + spReviewEscape(q.user) + ": " + spReviewEscape(q.text) + "</li>";
+        });
+      } else { html += "<li>なし</li>"; }
+      html += "</ul>";
+      html += "<strong>💬 活発な視聴者 TOP5</strong><ul class=\"report-list\">";
+      if (res.topChatters && res.topChatters.length) {
+        res.topChatters.forEach(function (pair) {
+          html += "<li>" + spReviewEscape(pair[0]) + " " + pair[1] + "件</li>";
+        });
+      } else { html += "<li>なし</li>"; }
+      html += "</ul>";
+      box.innerHTML = html;
+      if (res.minuteBuckets) spReviewRenderChart(res.minuteBuckets);
+    }
+    window.spReviewFmtTime = spReviewFmtTime;
+    window.spReviewParseChatFile = spReviewParseChatFile;
+    window.spReviewAnalyze = spReviewAnalyze;
+    window.spReviewRenderResult = spReviewRenderResult;
+    (function spReviewBindImport() {
+      const input = document.getElementById("spReviewFileInput");
+      if (!input) return;
+      input.addEventListener("change", function () {
+        const f = input.files && input.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          let data = null;
+          try { data = JSON.parse(String(reader.result)); } catch (e) {}
+          const items = data ? spReviewParseChatFile(data) : null;
+          const box = document.getElementById("spReviewImportResult");
+          if (!items) {
+            if (typeof showToast === "function") showToast("⚠️ chat.jsonを読み込めませんでした。chat-downloader / TwitchDownloader のJSONをお使いください");
+            if (box) box.innerHTML = "<p style=\"color:var(--text-2);\">読み込めませんでした。対応形式：chat-downloader の chat.json、TwitchDownloader の chat.json</p>";
+            return;
+          }
+          const res = spReviewAnalyze(items);
+          spReviewRenderResult(res);
+          if (typeof showToast === "function") showToast("📥 過去配信のチャット " + res.total + "件を分析しました");
+        };
+        reader.readAsText(f);
+        input.value = "";
+      });
+    })();
+
+    // 盛り上がり検知用のチャット時刻記録（実配信・デモの両方。セッション開始後のみ）。
+    function spClimaxNoteChat() {
+      try {
+        window.spClimaxTimes = window.spClimaxTimes || [];
+        window.spClimaxTimes.push(Date.now());
+        if (window.spClimaxTimes.length > 300) window.spClimaxTimes.splice(0, window.spClimaxTimes.length - 300);
+      } catch (e) {}
+    }
+    window.spClimaxNoteChat = spClimaxNoteChat;
     function spAddQuestionToQueue(user, text) {
       const qEl = document.getElementById("queueList");
       if (!qEl) return false;
@@ -4263,6 +4955,12 @@
       badge.className = "badge b-wait status-toggle";
       badge.textContent = "未回答";
       item.append(left, badge);
+      const cat = spQuestionCategory(text);
+      item.dataset.qcat = cat;
+      const catEl = document.createElement("span");
+      catEl.className = "q-cat";
+      catEl.textContent = cat;
+      badge.before(catEl);
       qEl.appendChild(item);
       return true;
     }
@@ -4289,6 +4987,7 @@
 }
 }
  spHideSilenceNudge();
+        if (spSession.startAt) spClimaxNoteChat();
       if (spSession.startAt) spMarkFirstTimer(line, user);
       // スパム検出は実際の配信チャット（pushPlatformChatMessage経由）にだけ適用し、デモの疑似チャットは対象外にする
       // 「スパム検出」がOFFのときは検出しない
@@ -4313,7 +5012,19 @@
       // 古い行はMutationObserverが走る前に切り取られて line.isConnected が false になる。
       // その行の質問もキューに入れたいので、isConnected ではなく「この関数内でNG非表示したか」で判定する。
       if (window.spUseRealChat === true && spSession.startAt && !spamHidden && !line.classList.contains("sp-spam-flag") && document.getElementById("cfgAutoQuestion")?.checked !== false) {
-        if (spIsQuestion(text)) spAddQuestionToQueue(user, text);
+        if (spIsQuestion(text) && spAddQuestionToQueue(user, text)) {
+          if (document.getElementById("cfgQuestionSe")?.checked === true && typeof window.playChime === "function") window.playChime();
+        }
+      }
+      // テーマ表示：実配信のチャットだけをテーマへ送る（スパム対象外）。番号はセッション通算。
+      if (window.spUseRealChat === true && spSession.startAt && !spamHidden && !line.classList.contains("sp-spam-flag")) {
+        line.dataset.spThemeNo = String(spSession.chatCount);
+        if (typeof spThemeFeedLine === "function") spThemeFeedLine(line, user, text);
+        spMoodUpdate(text);
+        if (document.getElementById("optKeywordFx")?.checked !== false) {
+          const kws = (document.getElementById("cfgKeywords")?.value || "草,神,ナイス,888").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+          if (kws.some(function (k) { return text.includes(k); }) && typeof window.triggerCommentFx === "function") window.triggerCommentFx(text);
+        }
       }
     }
     const ovChatEl = document.getElementById("ovChatFeed");
@@ -4326,6 +5037,714 @@
       });
       spChatObserver.observe(ovChatEl, { childList: true });
     }
+
+    // ===== コメント表示テーマ =====
+    // カスタムテンプレート(zip: index.html + template.json + 素材)
+    // をそのまま取り込み、コメント別窓（OBS取り込み用）と設定プレビューに表示する。
+    // テンプレートは sandbox="allow-scripts" の iframe で動かし、コメント配信API互換の
+    // シム経由で StreamPulse のチャットを渡す。テンプレートの
+    // JS は本体の DOM / localStorage に触れない。旧式の
+    // {{...}} プレースホルダ型テンプレートと control.html（OBSドック用操作
+    // パネル）には未対応。テンプレートの利用条件は各配布元の規約に従うこと。
+    const SP_THEME_STORE_KEY = "StreamPulse_v2_Themes_v1";
+    const SP_THEME_MAX_STORE_CHARS = 4000000;
+    const SP_THEME_MIME = { html: "text/html", htm: "text/html", css: "text/css", js: "text/javascript", mjs: "text/javascript", json: "application/json", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", svg: "image/svg+xml", webp: "image/webp", avif: "image/avif", mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", mp4: "video/mp4", webm: "video/webm", woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf" };
+    function spThemeB64(str) { try { return btoa(unescape(encodeURIComponent(str))); } catch (e) { return ""; } }
+    function spThemeFromB64(b64) { try { return decodeURIComponent(escape(atob(b64))); } catch (e) { return ""; } }
+    // ---- コメント配信API 互換シム ----
+    // コメント配信APIの公開メソッド（ready/setup/subscribe/unsubscribe/reset/connect/
+    // PERM/usePermission/getStyleVariable/getInfo/checkLicensed/getOrders/
+    // cancelOrder/completeOrder/getSetList/toNumberFromShortNumberFormat/
+    // toShortNumberFormat）に合わせ、StreamPulse のチャットを comments として渡す。
+    // mode:'all' は直近の全件を毎回、mode:'diff' は新規のみを渡す。
+    const SP_THEME_SHIM_SRC = `(function () {
+  if (window.__spOneSDKShimInstalled) return;
+  window.__spOneSDKShimInstalled = true;
+  var FRAME_ID = (typeof __SP_FRAME_ID !== "undefined") ? __SP_FRAME_ID : "preview";
+  var SAVED = (typeof __spThemeSavedSettings !== "undefined" && __spThemeSavedSettings) || {};
+  var __store = {};
+  Object.keys(SAVED).forEach(function (k) { __store[k] = String(SAVED[k]); });
+  function __postStorage(key, value) {
+    try { window.parent.postMessage({ type: "sp-theme-storage", frameId: FRAME_ID, key: key, value: value }, "*"); } catch (e) {}
+  }
+  var __local = {
+    _data: __store,
+    getItem: function (k) { k = String(k); return Object.prototype.hasOwnProperty.call(this._data, k) ? this._data[k] : null; },
+    setItem: function (k, v) { k = String(k); v = String(v); this._data[k] = v; __postStorage(k, v); },
+    removeItem: function (k) { k = String(k); delete this._data[k]; __postStorage(k, null); },
+    clear: function () { this._data = {}; __postStorage(null, null); },
+    key: function (i) { var ks = Object.keys(this._data); return ks[i] || null; }
+  };
+  Object.defineProperty(__local, "length", { get: function () { return Object.keys(this._data).length; } });
+  try { Object.defineProperty(window, "localStorage", { value: __local, configurable: true }); } catch (e) {}
+  try {
+    var __shimSrc = "";
+    try { __shimSrc = document.currentScript ? document.currentScript.textContent : ""; } catch (e) {}
+    var __shimUrl = "";
+    try { __shimUrl = "data:text/javascript;base64," + btoa(unescape(encodeURIComponent(__shimSrc))); } catch (e) {}
+    if (__shimUrl && !HTMLScriptElement.prototype.__spSrcPatched) {
+      HTMLScriptElement.prototype.__spSrcPatched = true;
+      var __origDesc = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, "src");
+      var __origSet = __origDesc && __origDesc.set;
+      Object.defineProperty(HTMLScriptElement.prototype, "src", {
+        configurable: true,
+        enumerable: true,
+        get: __origDesc && __origDesc.get,
+        set: function (v) {
+          if (typeof v === "string" && v.indexOf("onesdk.js") !== -1) { v = __shimUrl; }
+          if (__origSet) __origSet.call(this, v);
+        }
+      });
+      var __origSetAttr = HTMLScriptElement.prototype.setAttribute;
+      HTMLScriptElement.prototype.setAttribute = function (n, v) {
+        if (String(n).toLowerCase() === "src" && typeof v === "string" && v.indexOf("onesdk.js") !== -1) { v = __shimUrl; }
+        return __origSetAttr.call(this, n, v);
+      };
+    }
+  } catch (e) {}
+  var __subs = {};
+  var __nextSubId = 1;
+  var __cache = [];
+  var __sentIds = {};
+  var __connected = false;
+  var __config = { protocol: "local", port: 11180, host: "localhost", pathname: "", mode: "all", commentLimit: 100, intervalTime: 5000, maxQueueInterval: 150, disabledDelay: false, reconnectInterval: 5000, permissions: null };
+  var PERM = { COMMENT: "COMMENT", SYSTEM_COMMENT: "SYSTEM_COMMENT", CLEAR: "CLEAR", DELETED: "DELETED", META: "META", NOTIFICATION: "NOTIFICATION", PINNED: "PINNED", WAITING_LIST: "WAITING_LIST", SET_LIST: "SET_LIST", CONNECTED: "CONNECTED" };
+  var __PERM_TO_ACTION = { COMMENT: "comments", SYSTEM_COMMENT: "systemComment", CLEAR: "clear", DELETED: "deleted", META: "meta", NOTIFICATION: "notification", PINNED: "pinned", WAITING_LIST: "waitingList", SET_LIST: "setList", CONNECTED: "connected" };
+  function usePermission(names, base) {
+    var out = (base || []).slice();
+    (names || []).forEach(function (n) {
+      var key = String(n).toUpperCase();
+      if (__PERM_TO_ACTION[key]) out.push(__PERM_TO_ACTION[key]);
+      else if (typeof n === "string") out.push(n);
+    });
+    return out;
+  }
+  function ready() {
+    return new Promise(function (res) {
+      if (document.readyState === "complete" || document.readyState === "interactive") res();
+      else document.addEventListener("DOMContentLoaded", function () { res(); });
+    });
+  }
+  function setup(cfg) { if (cfg) { for (var k in cfg) { __config[k] = cfg[k]; } } }
+  function fire(action, payload) {
+    Object.keys(__subs).forEach(function (id) {
+      var s = __subs[id];
+      if (s && s.action === action) { try { s.callback(payload); } catch (e) {} }
+    });
+  }
+  function subscribe(sub) { var id = __nextSubId++; __subs[id] = sub; return id; }
+  function unsubscribe(id) { delete __subs[id]; }
+  function reset() { __cache = []; __sentIds = {}; fire("clear"); }
+  function connect() { __connected = true; fire("connected", {}); return Promise.resolve(); }
+  function getStyleVariable(name, def, parser) {
+    try {
+      var v = getComputedStyle(document.documentElement).getPropertyValue(name);
+      if (v && String(v).trim()) { return parser ? parser(String(v).trim()) : String(v).trim(); }
+    } catch (e) {}
+    return def;
+  }
+  function getInfo() { return Promise.resolve({ platform: (navigator.platform || "").indexOf("Mac") >= 0 ? "mac" : "win", version: "StreamPulse", port: 0, licensed: false, templatePath: "", templateUrl: "" }); }
+  function checkLicensed() { return Promise.resolve(false); }
+  function getOrders() { return Promise.resolve([]); }
+  function cancelOrder() { return Promise.resolve([]); }
+  function completeOrder() { return Promise.resolve([]); }
+  function getSetList() { return Promise.resolve({ id: 0, name: "", items: [], completed: [] }); }
+  function toNumberFromShortNumberFormat(str) {
+    var m = /^([\\d.]+)\\s*([KMB])?$/i.exec(String(str || "").trim());
+    if (!m) return NaN;
+    var n = parseFloat(m[1]); var u = (m[2] || "").toUpperCase();
+    return n * (u === "K" ? 1e3 : u === "M" ? 1e6 : u === "B" ? 1e9 : 1);
+  }
+  function toShortNumberFormat(num) {
+    num = Number(num);
+    if (num >= 1e9) return (num / 1e9).toFixed(1).replace(/\\.0$/, "") + "B";
+    if (num >= 1e6) return (num / 1e6).toFixed(1).replace(/\\.0$/, "") + "M";
+    if (num >= 1e3) return (num / 1e3).toFixed(1).replace(/\\.0$/, "") + "K";
+    return num;
+  }
+  window.OneSDK = {
+    config: __config,
+    get connected() { return __connected; },
+    PERM: PERM,
+    usePermission: usePermission,
+    ready: ready,
+    setup: setup,
+    subscribe: subscribe,
+    unsubscribe: unsubscribe,
+    reset: reset,
+    connect: connect,
+    getInfo: getInfo,
+    checkLicensed: checkLicensed,
+    getOrders: getOrders,
+    cancelOrder: cancelOrder,
+    completeOrder: completeOrder,
+    getSetList: getSetList,
+    getStyleVariable: getStyleVariable,
+    toNumberFromShortNumberFormat: toNumberFromShortNumberFormat,
+    toShortNumberFormat: toShortNumberFormat
+  };
+  window.addEventListener("message", function (ev) {
+    var msg = ev.data || {};
+    if (!msg || typeof msg.type !== "string" || msg.type.indexOf("sp-theme-") !== 0) return;
+    if (msg.type === "sp-theme-comments") {
+      var list = msg.comments || [];
+      var fresh = [];
+      list.forEach(function (c) {
+        if (!c || !c.id || __sentIds[c.id]) return;
+        __sentIds[c.id] = 1;
+        __cache.push(c);
+        fresh.push(c);
+      });
+      var limit = Number(__config.commentLimit) || 100;
+      while (__cache.length > limit) __cache.shift();
+      var mode = __config.mode || "all";
+      if (mode === "diff") { if (fresh.length) fire("comments", fresh); }
+      else { if (__cache.length) fire("comments", __cache.slice()); }
+    }
+  });
+  try { window.parent.postMessage({ type: "sp-theme-ready", frameId: FRAME_ID }, "*"); } catch (e) {}
+})();`;
+    // ---- 組み込みテーマ（オリジナルデザイン） ----
+    const SP_THEME_BUILTIN_DEFS = {
+      "builtin-simple": {
+        name: "シンプル",
+        files: {
+          "index.html": `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="list"></div>
+<script src="../__origin/js/onesdk.js"><\/script>
+<script>
+(function () {
+  var seen = {};
+  var list = document.getElementById("list");
+  function add(c) {
+    var d = (c && c.data) || c || {};
+    if (!d.id || seen[d.id]) return;
+    seen[d.id] = 1;
+    var el = document.createElement("div");
+    el.className = "cmt";
+    var no = document.createElement("span");
+    no.className = "no";
+    no.textContent = (c.meta && c.meta.no != null) ? String(c.meta.no) : "";
+    var nm = document.createElement("span");
+    nm.className = "nm";
+    nm.textContent = d.displayName || d.name || "";
+    var tx = document.createElement("span");
+    tx.className = "tx";
+    tx.textContent = d.comment || "";
+    el.appendChild(no);
+    el.appendChild(nm);
+    el.appendChild(tx);
+    list.appendChild(el);
+    while (list.children.length > 30) list.removeChild(list.firstChild);
+  }
+  function boot() {
+    var sdk = window.OneSDK;
+    if (!sdk) return;
+    sdk.setup({ permissions: sdk.usePermission ? sdk.usePermission([sdk.PERM.COMMENT]) : ["comments"], mode: "diff" });
+    sdk.subscribe({ action: "comments", callback: function (arr) { (arr || []).forEach(add); } });
+    if (sdk.connect) sdk.connect();
+  }
+  if (window.OneSDK && window.OneSDK.ready) { window.OneSDK.ready().then(boot); } else { boot(); }
+})();
+<\/script>
+</body>
+</html>`,
+          "style.css": `* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif; }
+#list { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+.cmt { background: rgba(11, 14, 20, 0.88); border: 1px solid rgba(255, 255, 255, 0.14); border-left: 3px solid #22d3ee; border-radius: 8px; padding: 8px 10px; color: #f8fafc; font-size: 15px; line-height: 1.5; word-break: break-word; animation: fadein 0.18s ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.no { color: #64748b; font-size: 11px; font-weight: 800; margin-right: 6px; }
+.nm { color: #38bdf8; font-weight: 700; margin-right: 6px; }
+.tx { color: #f8fafc; }`
+        }
+      },
+      "builtin-line": {
+        name: "ライン風",
+        files: {
+          "index.html": `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="list"></div>
+<script src="../__origin/js/onesdk.js"><\/script>
+<script>
+(function () {
+  var seen = {};
+  var list = document.getElementById("list");
+  function add(c) {
+    var d = (c && c.data) || c || {};
+    if (!d.id || seen[d.id]) return;
+    seen[d.id] = 1;
+    var name = d.displayName || d.name || "";
+    var el = document.createElement("div");
+    el.className = "cmt";
+    var av = document.createElement("span");
+    av.className = "av";
+    av.textContent = name ? name.charAt(0) : "?";
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+    var nm = document.createElement("div");
+    nm.className = "nm";
+    nm.textContent = name;
+    var tx = document.createElement("div");
+    tx.className = "tx";
+    tx.textContent = d.comment || "";
+    bubble.appendChild(nm);
+    bubble.appendChild(tx);
+    el.appendChild(av);
+    el.appendChild(bubble);
+    list.appendChild(el);
+    while (list.children.length > 30) list.removeChild(list.firstChild);
+  }
+  function boot() {
+    var sdk = window.OneSDK;
+    if (!sdk) return;
+    sdk.setup({ permissions: sdk.usePermission ? sdk.usePermission([sdk.PERM.COMMENT]) : ["comments"], mode: "diff" });
+    sdk.subscribe({ action: "comments", callback: function (arr) { (arr || []).forEach(add); } });
+    if (sdk.connect) sdk.connect();
+  }
+  if (window.OneSDK && window.OneSDK.ready) { window.OneSDK.ready().then(boot); } else { boot(); }
+})();
+<\/script>
+</body>
+</html>`,
+          "style.css": `* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif; }
+#list { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+.cmt { display: flex; gap: 8px; align-items: flex-start; animation: fadein 0.18s ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.av { width: 32px; height: 32px; border-radius: 50%; background: #22d3ee; color: #06202a; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.bubble { background: #ffffff; color: #111111; border-radius: 12px; padding: 8px 12px; max-width: 88%; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.nm { font-size: 11px; font-weight: 800; color: #0369a1; margin-bottom: 2px; }
+.tx { font-size: 15px; line-height: 1.5; word-break: break-word; }`
+        }
+      }
+    };
+    let spThemeStore = { activeId: "", themes: {} };
+    let spThemeMemoryOnly = {};
+    let __spThemeLoaded = false;
+    function spThemeBuiltin(id) {
+      var def = SP_THEME_BUILTIN_DEFS[id];
+      if (!def) return null;
+      var files = {};
+      Object.keys(def.files).forEach(function (p) { files[p] = spThemeB64(def.files[p]); });
+      return { id: id, name: def.name, source: "builtin", files: files, settings: {} };
+    }
+    function spThemeLoadStore() {
+      try {
+        var raw = localStorage.getItem(SP_THEME_STORE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            spThemeStore.activeId = parsed.activeId || "";
+            spThemeStore.themes = parsed.themes || {};
+          }
+        }
+      } catch (e) {}
+      Object.keys(SP_THEME_BUILTIN_DEFS).forEach(function (id) {
+        if (!spThemeStore.themes[id]) spThemeStore.themes[id] = spThemeBuiltin(id);
+      });
+      if (spThemeStore.activeId && !spThemeStore.themes[spThemeStore.activeId]) spThemeStore.activeId = "";
+    }
+    function spThemeSaveStore() {
+      try {
+        var copy = { activeId: spThemeStore.activeId, themes: {} };
+        Object.keys(spThemeStore.themes).forEach(function (id) {
+          if (spThemeMemoryOnly[id]) return;
+          copy.themes[id] = spThemeStore.themes[id];
+        });
+        localStorage.setItem(SP_THEME_STORE_KEY, JSON.stringify(copy));
+      } catch (e) {}
+    }
+    function spThemeEnsureLoaded() { if (!__spThemeLoaded) { __spThemeLoaded = true; spThemeLoadStore(); } }
+    function spThemeGetActive() {
+      spThemeEnsureLoaded();
+      if (!spThemeStore.activeId) return null;
+      return spThemeStore.themes[spThemeStore.activeId] || null;
+    }
+    // ---- テーマ HTML の組み立て（素材を data: URL 化、シムを先頭に注入） ----
+    function spThemeMimeFor(path) {
+      var ext = (path.split(".").pop() || "").toLowerCase();
+      return SP_THEME_MIME[ext] || "application/octet-stream";
+    }
+    function spThemeResolvePath(baseDir, ref) {
+      if (!ref || ref.indexOf("://") !== -1 || ref.indexOf("data:") === 0 || ref.indexOf("blob:") === 0 || ref.charAt(0) === "#" || ref.indexOf("//") === 0) return null;
+      var parts = (baseDir ? baseDir + "/" : "") + ref;
+      var out = [];
+      parts.split("/").forEach(function (seg) {
+        if (seg === "" || seg === ".") return;
+        if (seg === "..") { out.pop(); return; }
+        out.push(seg);
+      });
+      return out.join("/");
+    }
+    function spThemeFindFile(theme, path) {
+      if (theme.files[path] != null) return path;
+      var lower = path.toLowerCase();
+      var keys = Object.keys(theme.files);
+      for (var i = 0; i < keys.length; i++) { if (keys[i].toLowerCase() === lower) return keys[i]; }
+      return null;
+    }
+    function spThemeDataUrl(theme, path) {
+      var found = spThemeFindFile(theme, path);
+      if (!found) return null;
+      return "data:" + spThemeMimeFor(found) + ";base64," + theme.files[found];
+    }
+    function spThemeRewriteCssUrls(cssText, baseDir, theme) {
+      return cssText.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, function (m, q, ref) {
+        var resolved = spThemeResolvePath(baseDir, ref);
+        if (!resolved) return m;
+        var url = spThemeDataUrl(theme, resolved);
+        return url ? "url(" + url + ")" : m;
+      });
+    }
+    function spThemeBuildSrcdoc(theme, frameId) {
+      var indexKey = spThemeFindFile(theme, "index.html");
+      if (!indexKey) return "";
+      var html = spThemeFromB64(theme.files[indexKey]);
+      var doc = new DOMParser().parseFromString(html, "text/html");
+      var baseDir = "";
+      var cssCache = {};
+      function cssDataUrl(path) {
+        if (cssCache[path]) return cssCache[path];
+        var found = spThemeFindFile(theme, path);
+        if (!found) return null;
+        var css = spThemeFromB64(theme.files[found]);
+        css = spThemeRewriteCssUrls(css, found.split("/").slice(0, -1).join("/"), theme);
+        var url = "data:text/css;base64," + spThemeB64(css);
+        cssCache[path] = url;
+        return url;
+      }
+      Array.from(doc.querySelectorAll("link[href]")).forEach(function (el) {
+        var ref = el.getAttribute("href") || "";
+        var resolved = spThemeResolvePath(baseDir, ref);
+        if (!resolved) return;
+        if (/\.css$/i.test(resolved)) {
+          var url = cssDataUrl(resolved);
+          if (url) el.setAttribute("href", url);
+        } else {
+          var u2 = spThemeDataUrl(theme, resolved);
+          if (u2) el.setAttribute("href", u2);
+        }
+      });
+      Array.from(doc.querySelectorAll("script[src]")).forEach(function (el) {
+        var ref = el.getAttribute("src") || "";
+        if (ref.indexOf("onesdk.js") !== -1) { el.remove(); return; }
+        var resolved = spThemeResolvePath(baseDir, ref);
+        if (!resolved) return;
+        var u = spThemeDataUrl(theme, resolved);
+        if (u) el.setAttribute("src", u);
+      });
+      Array.from(doc.querySelectorAll("img[src], video[poster], source[src]")).forEach(function (el) {
+        var attr = el.tagName === "VIDEO" ? "poster" : "src";
+        var ref = el.getAttribute(attr) || "";
+        var resolved = spThemeResolvePath(baseDir, ref);
+        if (!resolved) return;
+        var u = spThemeDataUrl(theme, resolved);
+        if (u) el.setAttribute(attr, u);
+      });
+      Array.from(doc.querySelectorAll("style")).forEach(function (el) {
+        el.textContent = spThemeRewriteCssUrls(el.textContent || "", baseDir, theme);
+      });
+      var saved = (theme.settings && typeof theme.settings === "object") ? theme.settings : {};
+      var boot = document.createElement("script");
+      boot.textContent = "var __SP_FRAME_ID = " + JSON.stringify(frameId) + ";\nvar __spThemeSavedSettings = " + JSON.stringify(saved) + ";\n" + SP_THEME_SHIM_SRC;
+      var head = doc.head || doc.documentElement;
+      head.insertBefore(boot, head.firstChild);
+      return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+    }
+    // ---- テーマフレーム（プレビュー / 別窓）への配信 ----
+    var spThemeFrames = { preview: null, mini: null };
+    function spThemeRegisterFrame(role, el) {
+      if (!el) return null;
+      var theme = spThemeGetActive();
+      var entry = { role: role, el: el, win: null, ready: false, queue: [], themeId: theme ? theme.id : "" };
+      try { entry.win = el.contentWindow; } catch (e) {}
+      spThemeFrames[role] = entry;
+      return entry;
+    }
+    function spThemePost(entry, msg) {
+      if (!entry || !entry.win) return;
+      try { entry.win.postMessage(msg, "*"); } catch (e) {}
+    }
+    function spThemeSendToFrame(role, msg) {
+      var entry = spThemeFrames[role];
+      if (!entry) return;
+      if (!entry.ready) { entry.queue.push(msg); return; }
+      spThemePost(entry, msg);
+    }
+    function spThemeFlushFrame(entry) {
+      if (!entry || !entry.ready) return;
+      var q = entry.queue; entry.queue = [];
+      q.forEach(function (m) { spThemePost(entry, m); });
+    }
+    function spThemeBroadcast(comment) {
+      ["preview", "mini"].forEach(function (role) {
+        spThemeSendToFrame(role, { type: "sp-theme-comments", comments: [comment] });
+      });
+    }
+    function spThemeCommentFromLine(line, user, text) {
+      var platform = line.dataset.platform || "youtube";
+      var no = line.dataset.spThemeNo ? Number(line.dataset.spThemeNo) : 0;
+      var id = "sp-" + (no || Date.now());
+      var isFirst = !!line.querySelector(".sp-first-badge");
+      var ts = new Date().toISOString();
+      var color = platform === "twitch" ? { r: 145, g: 70, b: 255 } : { r: 255, g: 0, b: 0 };
+      return {
+        id: id,
+        service: platform,
+        name: user,
+        url: "",
+        color: color,
+        meta: { no: no || undefined },
+        data: {
+          id: id, userId: user, liveId: "", name: user, displayName: user,
+          isOwner: false, hasGift: false, profileImage: "", badges: [],
+          timestamp: ts, comment: text, isFirstTime: isFirst
+        }
+      };
+    }
+    function spThemeFeedLine(line, user, text) {
+      if (!spThemeFrames.preview && !spThemeFrames.mini) return;
+      spThemeBroadcast(spThemeCommentFromLine(line, user, text));
+    }
+    function spThemeSendSnapshot(entry) {
+      if (!entry) return;
+      var lines = Array.from(document.querySelectorAll("#ovChatFeed > div"))
+        .filter(function (line) { return line.dataset.spThemeNo && line.dataset.platform && !line.classList.contains("sp-spam-flag") && line.style.display !== "none"; })
+        .slice(-50);
+      var comments = lines.map(function (line) { return spThemeCommentFromLine(line, spParseUser(line), spChatText(line)); });
+      if (comments.length) spThemePost(entry, { type: "sp-theme-comments", comments: comments });
+    }
+    function spThemeSendDemo(entry) {
+      if (!entry) return;
+      var now = new Date().toISOString();
+      var demo = [
+        { user: "ねこまる", text: "こんにちは！初見です！" },
+        { user: "yuki_02", text: "この配信すごい！" },
+        { user: "たかし", text: "次回のコラボ楽しみにしてます！" }
+      ].map(function (d, i) {
+        var id = "sp-demo-" + (i + 1);
+        return { id: id, service: "youtube", name: d.user, url: "", color: { r: 255, g: 0, b: 0 }, meta: { no: i + 1 }, data: { id: id, userId: d.user, liveId: "", name: d.user, displayName: d.user, isOwner: false, hasGift: false, profileImage: "", badges: [], timestamp: now, comment: d.text, isFirstTime: i === 0 } };
+      });
+      spThemePost(entry, { type: "sp-theme-comments", comments: demo });
+    }
+    window.addEventListener("message", function (ev) {
+      var d = ev.data || {};
+      if (!d || typeof d.type !== "string" || d.type.indexOf("sp-theme-") !== 0) return;
+      if (d.type === "sp-theme-ready") {
+        var entry = spThemeFrames[d.frameId];
+        if (!entry) return;
+        entry.ready = true;
+        spThemeFlushFrame(entry);
+        if (d.frameId === "mini") spThemeSendSnapshot(entry);
+        if (d.frameId === "preview") spThemeSendDemo(entry);
+      } else if (d.type === "sp-theme-storage") {
+        var ent2 = spThemeFrames[d.frameId];
+        if (!ent2 || !ent2.themeId) return;
+        var th = spThemeStore.themes[ent2.themeId];
+        if (!th) return;
+        if (!th.settings || typeof th.settings !== "object") th.settings = {};
+        if (d.key == null) th.settings = {};
+        else if (d.value == null) delete th.settings[d.key];
+        else th.settings[d.key] = d.value;
+        spThemeSaveStore();
+      }
+    });
+    // ---- 取り込み（zip） ----
+    var spThemeJSZipPromise = null;
+    function spThemeLoadJSZip() {
+      if (window.JSZip) return Promise.resolve(window.JSZip);
+      if (spThemeJSZipPromise) return spThemeJSZipPromise;
+      spThemeJSZipPromise = new Promise(function (resolve, reject) {
+        var s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+        s.onload = function () { resolve(window.JSZip); };
+        s.onerror = function () { reject(new Error("JSZip load failed")); };
+        document.head.appendChild(s);
+      });
+      return spThemeJSZipPromise;
+    }
+    function spThemeImportZip(file) {
+      if (!file) return Promise.resolve(null);
+      return spThemeLoadJSZip().then(function (JSZip) {
+        if (!JSZip) throw new Error("JSZip unavailable");
+        return JSZip.loadAsync(file);
+      }).then(function (zip) {
+        var paths = Object.keys(zip.files).filter(function (p) {
+          var f = zip.files[p];
+          return !f.dir && p.indexOf("__MACOSX/") !== 0 && p.split("/").pop().charAt(0) !== ".";
+        });
+        var indexPath = null;
+        paths.forEach(function (p) {
+          if (p.toLowerCase() === "index.html" || p.toLowerCase().endsWith("/index.html")) {
+            if (!indexPath || p.length < indexPath.length) indexPath = p;
+          }
+        });
+        if (!indexPath) throw new Error("index.html not found");
+        var baseDir = indexPath.indexOf("/") >= 0 ? indexPath.slice(0, indexPath.lastIndexOf("/")) : "";
+        var jobs = paths.map(function (p) {
+          var rel = baseDir ? (p.indexOf(baseDir + "/") === 0 ? p.slice(baseDir.length + 1) : null) : p;
+          if (rel == null) return null;
+          if (rel.toLowerCase() === "index.html") rel = "index.html";
+          if (rel.toLowerCase() === "template.json") rel = "template.json";
+          return zip.files[p].async("base64").then(function (b64) { return { rel: rel, b64: b64 }; });
+        }).filter(Boolean);
+        return Promise.all(jobs).then(function (items) {
+          var files = {};
+          var total = 0;
+          items.forEach(function (it) { files[it.rel] = it.b64; total += it.b64.length; });
+          var name = (file.name || "テーマ").replace(/\.zip$/i, "");
+          try {
+            var tj = files["template.json"];
+            if (tj) {
+              var parsed = JSON.parse(spThemeFromB64(tj));
+              if (parsed && typeof parsed.name === "string" && parsed.name) name = parsed.name;
+            }
+          } catch (e) {}
+          var id = "imported-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1296).toString(36);
+          var theme = { id: id, name: name, source: "imported", files: files, settings: {} };
+          spThemeStore.themes[id] = theme;
+          if (total > SP_THEME_MAX_STORE_CHARS) {
+            spThemeMemoryOnly[id] = true;
+            if (typeof showToast === "function") showToast("⚠️ テーマが大きいため、このセッションのみ有効です（保存しませんでした）");
+          }
+          spThemeSaveStore();
+          return theme;
+        });
+      }).then(function (theme) {
+        if (!theme) return null;
+        spThemeSetActive(theme.id);
+        if (typeof showToast === "function") showToast("✅ テーマ「" + theme.name + "」を取り込みました");
+        return theme;
+      }).catch(function (err) {
+        if (typeof showToast === "function") showToast("⚠️ テーマの取り込みに失敗しました（zip / index.html を確認してください）");
+        return null;
+      });
+    }
+    // ---- 設定 UI ----
+    function spThemeRefreshSelect() {
+      var sel = document.getElementById("cfgThemeSelect");
+      if (!sel) return;
+      spThemeEnsureLoaded();
+      var cur = spThemeStore.activeId || "";
+      sel.innerHTML = "";
+      var opt0 = document.createElement("option");
+      opt0.value = ""; opt0.textContent = "標準（テーマなし）";
+      sel.appendChild(opt0);
+      Object.keys(spThemeStore.themes).forEach(function (id) {
+        var th = spThemeStore.themes[id];
+        var o = document.createElement("option");
+        o.value = id;
+        o.textContent = th.name + (th.source === "imported" ? "（取り込み）" : "");
+        sel.appendChild(o);
+      });
+      sel.value = cur;
+      var del = document.getElementById("btnThemeDelete");
+      if (del) {
+        var act = spThemeGetActive();
+        del.disabled = !(act && act.source === "imported");
+      }
+    }
+    function spThemeRenderPreview() {
+      var frame = document.getElementById("themePreviewFrame");
+      if (!frame) return;
+      var theme = spThemeGetActive();
+      if (!theme) {
+        spThemeFrames.preview = null;
+        try { frame.srcdoc = "<!DOCTYPE html><html><body style=\"background:#0b0e14;color:#64748b;font:13px sans-serif;display:flex;align-items:center;justify-content:center;height:100%;margin:0;\">標準表示中です。テーマを選ぶとここにプレビューが出ます。</body></html>"; } catch (e) {}
+        return;
+      }
+      spThemeRegisterFrame("preview", frame);
+      try { frame.srcdoc = spThemeBuildSrcdoc(theme, "preview"); } catch (e) {}
+    }
+    function spThemeSetActive(id) {
+      spThemeEnsureLoaded();
+      spThemeStore.activeId = id || "";
+      spThemeSaveStore();
+      spThemeRefreshSelect();
+      spThemeRenderPreview();
+      spThemeRebuildMiniWindow();
+    }
+    function spThemeDeleteActive() {
+      var theme = spThemeGetActive();
+      if (!theme || theme.source !== "imported") return;
+      delete spThemeStore.themes[theme.id];
+      delete spThemeMemoryOnly[theme.id];
+      spThemeStore.activeId = "";
+      spThemeSaveStore();
+      spThemeRefreshSelect();
+      spThemeRenderPreview();
+      spThemeRebuildMiniWindow();
+      if (typeof showToast === "function") showToast("🗑 テーマ「" + theme.name + "」を削除しました");
+    }
+    function spThemeStageHtml() {
+      if (spThemeGetActive()) {
+        return "<iframe id=\"spThemeFrame\" sandbox=\"allow-scripts\" style=\"width:100%;height:100%;border:0;background:transparent;\" title=\"コメント表示テーマ\"></iframe>";
+      }
+      return "<div class=\"cm-chat-list\" id=\"cmChatList\"></div>\n      <div class=\"cm-q-list\" id=\"cmQuestionList\"></div>";
+    }
+    function spThemeSetupMiniFrame(win) {
+      var theme = spThemeGetActive();
+      if (!win || win.closed || !theme) return;
+      var frame = null;
+      try { frame = win.document.getElementById("spThemeFrame"); } catch (e) { return; }
+      if (!frame) return;
+      spThemeRegisterFrame("mini", frame);
+      try { frame.srcdoc = spThemeBuildSrcdoc(theme, "mini"); } catch (e) {}
+    }
+    function spThemeRebuildMiniWindow() {
+      var win = window.spCommentMiniWindow;
+      if (!win || win.closed) return;
+      try {
+        win.document.open();
+        win.document.write(buildCommentMiniHtml());
+        win.document.close();
+      } catch (e) { return; }
+      try { if (typeof bindMiniWindowControls === "function") bindMiniWindowControls(); } catch (e) {}
+      try { renderCommentStageIntoMiniWin(); } catch (e) {}
+      spThemeSetupMiniFrame(win);
+    }
+    function spThemeInitUI() {
+      spThemeEnsureLoaded();
+      spThemeRefreshSelect();
+      var sel = document.getElementById("cfgThemeSelect");
+      if (sel) sel.addEventListener("change", function () { spThemeSetActive(sel.value); });
+      var importBtn = document.getElementById("btnThemeImport");
+      var fileInput = document.getElementById("themeZipInput");
+      if (importBtn && fileInput) {
+        importBtn.addEventListener("click", function () { fileInput.click(); });
+        fileInput.addEventListener("change", function () {
+          var f = fileInput.files && fileInput.files[0];
+          fileInput.value = "";
+          if (f) spThemeImportZip(f);
+        });
+      }
+      var delBtn = document.getElementById("btnThemeDelete");
+      if (delBtn) delBtn.addEventListener("click", function () { spThemeDeleteActive(); });
+      spThemeRenderPreview();
+    }
+    spThemeInitUI();
+    window.spThemeGetActive = spThemeGetActive;
+    window.spThemeBuildSrcdoc = spThemeBuildSrcdoc;
+    window.spThemeShimSource = SP_THEME_SHIM_SRC;
+    window.spThemeFeedLine = spThemeFeedLine;
+    window.spThemeSetActive = spThemeSetActive;
+    window.spThemeImportZip = spThemeImportZip;
+    window.spThemeCommentFromLine = spThemeCommentFromLine;
+    window.spThemeFrames = spThemeFrames;
+    window.spThemeStore = spThemeStore;
+    window.spThemeStageHtml = spThemeStageHtml;
 
     // ===== (3) 投げ銭の集計（配信レポート用） =====
     const spDonationObserver = new MutationObserver((mutations) => {
@@ -4433,6 +5852,9 @@
       if (qWaiting > 0) hints.push(`未回答の質問が${qWaiting}件あります。次回の配信のネタにできます。`);
       if (spSession.tipsCount > 0) hints.push(`投げ銭・スパチャが${spSession.tipsCount}件ありました。ありがとうを伝えましょう。`);
       if (hints.length === 0) hints.push("次回はクリップマーカーを打つと、振り返りがもっと楽になります。");
+      const peaks = spSession.minuteBuckets.map(function (c, i) { return { min: i, count: c }; }).filter(function (p) { return p.count > 0; }).sort(function (a, b) { return b.count - a.count; }).slice(0, 3);
+      const qCats = {};
+      qItems.forEach(function (q) { const c = q.dataset.qcat || (q.querySelector(".q-cat") && q.querySelector(".q-cat").textContent) || "その他"; qCats[c] = (qCats[c] || 0) + 1; });
       return {
         duration: spFormatDuration(durMs),
         chatCount: spSession.chatCount,
@@ -4449,6 +5871,9 @@
  spamHidden: spSession.spamHidden,
  minuteBuckets: spSession.minuteBuckets.slice(),
         twitchInfo: window.spTwitchStreamInfo || null,
+        peaks,
+        qCats,
+        mood: spMoodLabel(),
  hints
 };
     }
@@ -4459,6 +5884,9 @@
         `チャット数: ${d.chatCount}件（参加者 ${d.uniqueUsers}人、うち初見 ${d.firstTimers}人）`,
         `トップチャッター: ${d.topChatters.map(([u, c]) => `${u} ${c}件`).join("、") || "なし"}`,
         `質問: ${d.qTotal}件（回答済み ${d.qDone}件、未回答 ${d.qWaiting}件）`,
+        `質問の内訳: ${Object.keys(d.qCats || {}).map(function (k) { return k + " " + d.qCats[k] + "件"; }).join("、") || "なし"}`,
+        `盛り上がりピーク: ${(d.peaks && d.peaks.length) ? d.peaks.map(function (p) { return p.min + "分 " + p.count + "件"; }).join("、") : "なし"}`,
+        `チャットのムード: ${d.mood || "―"}`,
         `投げ銭・スパチャ: ${d.tipsCount}件（合計 ¥${d.tipsTotal.toLocaleString("ja-JP")}）`,
         ...(d.twitchInfo && d.twitchInfo.live ? [`配信: ${d.twitchInfo.game || "ゲーム不明"}「${d.twitchInfo.title}」 ${d.twitchInfo.viewers}人視聴中`] : []),
         `スパム対応: ${d.spamFlagged}件マーク、${d.spamHidden}件を非表示`,
@@ -4486,10 +5914,14 @@
           <div class="report-cell"><b>¥${d.tipsTotal.toLocaleString("ja-JP")}</b><span>投げ銭・スパチャ（${d.tipsCount}件）</span></div>
           <div class="report-cell"><b>${d.markers.length}件</b><span>見どころマーカー</span></div>
           <div class="report-cell"><b>${d.qDone}/${d.qTotal}件</b><span>質問 回答済み/全体</span></div>
+          <div class="report-cell"><b>${Object.keys(d.qCats || {}).map(k => k + " " + d.qCats[k] + "件").join("<br>") || "なし"}</b><span>質問の内訳</span></div>
+          <div class="report-cell"><b>${d.mood || "―"}</b><span>チャットのムード</span></div>
           <div class="report-cell"><b>${d.topChatters.map(([u, c]) => `${u} ${c}件`).join("<br>") || "なし"}</b><span>トップチャッター</span></div>
           <div class="report-cell"><b>${d.spamFlagged}件</b><span>スパムをマーク（${d.spamHidden}件を非表示）</span></div>
         </div>
  <div class="report-chart-wrap" style="margin:6px 0 10px;height:140px;"><canvas id="spChatChart" height="120"></canvas></div>
+        <strong>盛り上がりピーク</strong>
+        <ul class="report-list">${(d.peaks && d.peaks.length) ? d.peaks.map(function (p) { return "<li>" + p.min + "分〜 " + p.count + "件のチャット</li>"; }).join("") : "<li>なし</li>"}</ul>
         <strong>見どころ（マーカー）</strong>
         <ul class="report-list">${d.markers.length ? d.markers.map(m => `<li>${m.time} ${m.tag} ${m.title}</li>`).join("") : "<li>なし</li>"}</ul>
         <strong>次回へのヒント</strong>
@@ -4595,16 +6027,19 @@
           { k: "投げ銭・スパチャ（合計）", v: d.tipsTotal },
           { k: "スパム対応", v: d.spamFlagged + "件マーク / " + d.spamHidden + "件を非表示" },
           { k: "トップチャッター", v: d.topChatters.map(([u, c]) => u + " " + c + "件").join("、") || "なし" },
+          { k: "盛り上がりピーク", v: (d.peaks && d.peaks.length) ? d.peaks.map(function (p) { return p.min + "分 " + p.count + "件"; }).join("、") : "なし" },
+          { k: "質問の内訳", v: Object.keys(d.qCats || {}).map(function (k) { return k + " " + d.qCats[k] + "件"; }).join("、") || "なし" },
+          { k: "チャットのムード", v: d.mood || "―" },
           { k: "配信（Twitch）", v: (d.twitchInfo && d.twitchInfo.live) ? ((d.twitchInfo.game || "ゲーム不明") + "「" + d.twitchInfo.title + "」 " + d.twitchInfo.viewers + "人視聴中") : "—" }
         ]);
         const perMin = wb.addWorksheet("分ごとのチャット数");
         perMin.columns = [{ header: "配信開始からの分", key: "m", width: 18 }, { header: "チャット数", key: "c", width: 12 }];
         (d.minuteBuckets || []).forEach((c, i) => perMin.addRow({ m: i, c }));
         const q = wb.addWorksheet("質問");
-        q.columns = [{ header: "質問", key: "text", width: 70 }, { header: "状態", key: "status", width: 12 }];
+        q.columns = [{ header: "質問", key: "text", width: 70 }, { header: "カテゴリ", key: "cat", width: 10 }, { header: "状態", key: "status", width: 12 }];
         Array.from(document.querySelectorAll("#queueList .q-item:not([data-sample])")).forEach(item => {
           const status = item.querySelector(".b-done") ? "回答済み" : (item.querySelector(".b-now") ? "回答中" : "未回答");
-          q.addRow({ text: item.querySelector(".q-txt")?.textContent.trim() || "", status });
+          q.addRow({ text: item.querySelector(".q-txt")?.textContent.trim() || "", cat: item.dataset.qcat || (item.querySelector(".q-cat") && item.querySelector(".q-cat").textContent) || "その他", status });
         });
         const mk = wb.addWorksheet("マーカー");
         mk.columns = [{ header: "時刻", key: "time", width: 12 }, { header: "タグ", key: "tag", width: 16 }, { header: "メモ", key: "title", width: 60 }];
@@ -4623,6 +6058,68 @@
       }
     }
 
+    // 新しく配線した設定を保存・復元する（既存のラッパーと同じ方式）。
+    if (typeof window.collectPrefs === "function") {
+      const _origCollectPerfect = window.collectPrefs;
+      window.collectPrefs = function() {
+        const base = _origCollectPerfect();
+        const num = function (id, def) { const v = Number(document.getElementById(id)?.value); return isFinite(v) ? v : def; };
+        const chk = function (id, def) { const el = document.getElementById(id); return el ? !!el.checked : def; };
+        base.sensDefault = num("cfgSensDefault", 72);
+        base.cooldownSec = num("cfgCooldown", 15);
+        base.windowSec = num("cfgWindowSec", 8);
+        base.autoChapter = chk("cfgAutoChapter", true);
+        base.showToast = chk("cfgShowToast", true);
+        base.timeFmt = document.getElementById("cfgTimeFmt")?.value || "hms";
+        base.hotkeySe = chk("cfgHotkeySe", true);
+        base.questionSe = chk("cfgQuestionSe", false);
+        base.freqStart = num("cfgFreqStart", 880);
+        base.freqEnd = num("cfgFreqEnd", 1320);
+        base.seDurMs = num("cfgSeDur", 280);
+        base.waveWidth = num("cfgWaveWidth", 2.5);
+        base.chatMaxLines = num("cfgChatMaxLines", 5);
+        base.fxDurMs = num("cfgFxDur", 1800);
+        base.transPrefix = document.getElementById("cfgTransPrefix")?.value || "[翻訳]";
+        base.autoTranslate = chk("optAutoTranslate", true);
+        base.keywordFx = chk("optKeywordFx", true);
+        return base;
+      };
+    }
+    if (typeof window.loadPrefsFromStorage === "function") {
+      const _origLoadPerfect = window.loadPrefsFromStorage;
+      window.loadPrefsFromStorage = function() {
+        _origLoadPerfect();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          const setNum = function (id, v) { const el = document.getElementById(id); if (el && typeof v === "number" && isFinite(v)) el.value = String(v); };
+          const setChk = function (id, v) { const el = document.getElementById(id); if (el && typeof v === "boolean") el.checked = v; };
+          setNum("cfgSensDefault", p.sensDefault);
+          setNum("cfgCooldown", p.cooldownSec);
+          setNum("cfgWindowSec", p.windowSec);
+          setChk("cfgAutoChapter", p.autoChapter);
+          setChk("cfgShowToast", p.showToast);
+          if (p.timeFmt && document.getElementById("cfgTimeFmt")) document.getElementById("cfgTimeFmt").value = p.timeFmt;
+          setChk("cfgHotkeySe", p.hotkeySe);
+          setChk("cfgQuestionSe", p.questionSe);
+          setNum("cfgFreqStart", p.freqStart);
+          setNum("cfgFreqEnd", p.freqEnd);
+          setNum("cfgSeDur", p.seDurMs);
+          setNum("cfgWaveWidth", p.waveWidth);
+          setNum("cfgChatMaxLines", p.chatMaxLines);
+          setNum("cfgFxDur", p.fxDurMs);
+          if (typeof p.transPrefix === "string" && document.getElementById("cfgTransPrefix")) document.getElementById("cfgTransPrefix").value = p.transPrefix;
+          setChk("optAutoTranslate", p.autoTranslate);
+          setChk("optKeywordFx", p.keywordFx);
+          if (typeof window.spApplySensDefault === "function") window.spApplySensDefault();
+        } catch (e) {}
+      };
+      loadPrefsFromStorage();
+    }
+    document.getElementById("btnSaveSettings")?.addEventListener("click", function () {
+      if (typeof window.spApplySensDefault === "function") window.spApplySensDefault();
+    });
     // スパム・NGワード設定の保存・復元（設定モーダルの「保存」で永続化）
     if (typeof window.collectPrefs === "function") {
       const _origCollectSpam = window.collectPrefs;
@@ -5287,11 +6784,12 @@
     } catch (e) { return false; }
   };
   // 投げ銭ファンファーレ：高額は大きく、通常は少し小さく。Howlerで鳴らせたらtrueを返す
-  window.spPlayTipSound = function(isHighTier) {
+  window.spPlayTipSound = function(isHighTier, volScale) {
     try {
       if (document.getElementById("cfgDonationSe") && document.getElementById("cfgDonationSe").checked === false) return false;
       if (tipHowl && tipHowl.state() === "loaded") {
-        tipHowl.volume((isHighTier ? 0.9 : 0.55) * seVol() + 0.05);
+        var scale = (typeof volScale === "number" && isFinite(volScale)) ? Math.max(0, Math.min(1, volScale)) : 1;
+        tipHowl.volume(Math.max(0, Math.min(1, ((isHighTier ? 0.9 : 0.55) * seVol() + 0.05) * scale)));
         tipHowl.play();
         return true;
       }
