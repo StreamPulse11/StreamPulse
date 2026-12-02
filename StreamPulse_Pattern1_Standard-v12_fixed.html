@@ -800,6 +800,45 @@
             </div>
           </div>
         </div>
+        <div class="setting-box">
+          <h4>🔊 コメント読み上げ（TTS）</h4>
+          <div class="setting-row"><span>読み上げを使う</span><input type="checkbox" id="cfgTtsEnabled" /></div>
+          <div class="setting-row"><span>読むコメント</span>
+            <select id="cfgTtsMode" style="width:140px;">
+              <option value="all" selected>すべて読む</option>
+              <option value="question">質問のみ</option>
+              <option value="questionDonation">質問＋投げ銭</option>
+            </select>
+          </div>
+          <div class="setting-row"><span>声の種類</span>
+            <select id="cfgTtsEngine" style="width:140px;">
+              <option value="browser" selected>ブラウザ標準の声</option>
+              <option value="voicevox">VOICEVOX（ずんだもん等）</option>
+              <option value="assistantseika">AssistantSeika（CeVIO AI・A.I.VOICE等）</option>
+            </select>
+          </div>
+          <div class="setting-row" id="ttsVoiceRow"><span>声を選ぶ</span>
+            <select id="cfgTtsVoice" style="width:180px;">
+              <option value="">（自動）</option>
+            </select>
+          </div>
+          <div class="setting-row"><span>名前も読む</span><input type="checkbox" id="cfgTtsReadName" checked /></div>
+          <div class="setting-row"><span>速さ (<span id="cfgTtsRateVal">1.0</span>倍)</span><input type="range" id="cfgTtsRate" min="0.5" max="2" step="0.1" value="1" style="width:120px;" /></div>
+          <div class="setting-row"><span>音量 (<span id="cfgTtsVolumeVal">80</span>%)</span><input type="range" id="cfgTtsVolume" min="0" max="100" value="80" style="width:120px;" /></div>
+          <div class="setting-row" id="ttsVoicevoxUrlRow"><span>VOICEVOXの接続先</span><input type="text" id="cfgTtsVoicevoxUrl" value="http://localhost:50021" style="width:180px;" /></div>
+          <div class="setting-row" id="ttsVoicevoxStatusRow"><span>VOICEVOX接続状態</span><span id="ttsVoicevoxStatus" style="font-size:11px;color:var(--text-2);">未確認</span></div>
+          <div class="setting-row" id="ttsSeikaUrlRow" style="display:none;"><span>AssistantSeikaの接続先</span><input type="text" id="cfgTtsSeikaUrl" value="http://localhost:7180" style="width:180px;" /></div>
+          <div class="setting-row" id="ttsSeikaCidRow" style="display:none;"><span>話者（cid）</span><input type="text" id="cfgTtsSeikaCid" value="" placeholder="例：5201" style="width:180px;" /></div>
+          <div class="setting-row" id="ttsSeikaStatusRow" style="display:none;"><span>AssistantSeika接続状態</span><span id="ttsSeikaStatus" style="font-size:11px;color:var(--text-2);">未確認</span></div>
+          <div class="setting-row"><span>読み上げテスト</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn-sm accent" id="btnTtsTest">🔊 試聴</button>
+              <button type="button" class="btn-sm" id="btnTtsCheckVoicevox">🔌 VOICEVOX接続確認</button>
+              <button type="button" class="btn-sm" id="btnTtsCheckSeika" style="display:none;">🔌 AssistantSeika接続確認</button>
+            </div>
+          </div>
+          <div class="setting-row"><span style="font-size:11px; color:var(--text-2);">VOICEVOXを使うには、PCにVOICEVOXをインストールして起動しておく必要があります（無料）。ブラウザ版で接続できない場合は、HTMLをローカルサーバーから開くかexe版をお使いください。ゆっくり（AquesTalk）は有料ライセンスが必要なため使えません。AssistantSeikaを使うには、PCにAssistantSeika（無料）と読み上げソフト（CeVIO AI・A.I.VOICE等、有料）を入れて、AssistantSeikaのHTTP機能を起動しておく必要があります。話者（cid）はAssistantSeikaの「話者一覧」タブで確認できます（例：CeVIO AI さとうささら 3001、A.I.VOICE 琴葉茜 5201）。</span></div>
+        </div>
       </div>
 
       <!-- タブ3: 画面配置・パネル -->
@@ -818,6 +857,9 @@
           <div class="setting-row"><span>最前面プレビュー</span><input type="checkbox" id="visPreview" checked /></div>
           <div class="setting-row"><span>チャプター自動生成</span><input type="checkbox" id="visChapter" checked /></div>
           <div class="setting-row"><span>質問拾い上げキュー</span><input type="checkbox" id="visQueue" checked /></div>
+          <div class="setting-row"><span>初見・常連レーダー</span><input type="checkbox" id="visRadar" checked /></div>
+          <div class="setting-row"><span>配信レポート</span><input type="checkbox" id="visReport" checked /></div>
+          <div class="setting-row"><span>配信のコツ</span><input type="checkbox" id="visTips" checked /></div>
           <div class="setting-row"><span>1-4キーショートカット帯</span><input type="checkbox" id="visHotkeys" checked /></div>
         </div>
         <div class="setting-box">
@@ -914,6 +956,8 @@
         </div>
         <button type="button" class="btn-sm accent" id="btnSaveSettings">✔ すべての設定を保存して適用</button>
       </div>
+      <!-- 応援リンク（v2.0.8 material）：設定モーダルの一番下に小さく表示 -->
+      <div id="spDonateLine" style="margin-top:10px; text-align:center; font-size:11px; color:var(--text-2);">気に入ったら <a href="https://ofuse.me/491239b5" target="_blank" rel="noopener">☕ StreamPulseを応援する</a></div>
     </div>
   </div>
 
@@ -1651,12 +1695,20 @@
       const previewCard = document.getElementById("previewBox")?.closest("section.card");
       const chapterCard = document.getElementById("chapterBody")?.closest("section.card");
       const queueCard = document.getElementById("queueList")?.closest("section.card");
+      const radarCard = document.getElementById("radarCard");
+      const reportCard = document.getElementById("reportCard");
+      const tipsCard = document.getElementById("tipsBody")?.closest("section.card");
       const hkBar = document.getElementById("hotkeyBar");
+      // #overlay（OBS用）ではプレビューカードだけは必ず表示する（隠したままだとOBSに何も映らないため）
+      const isOverlayMode = location.hash === "#overlay";
 
       if (waveCard) waveCard.classList.toggle("hidden", !document.getElementById("visWave")?.checked);
-      if (previewCard) previewCard.classList.toggle("hidden", !document.getElementById("visPreview")?.checked);
+      if (previewCard) previewCard.classList.toggle("hidden", !isOverlayMode && !document.getElementById("visPreview")?.checked);
       if (chapterCard) chapterCard.classList.toggle("hidden", !document.getElementById("visChapter")?.checked);
       if (queueCard) queueCard.classList.toggle("hidden", !document.getElementById("visQueue")?.checked);
+      if (radarCard) radarCard.classList.toggle("hidden", !document.getElementById("visRadar")?.checked);
+      if (reportCard) reportCard.classList.toggle("hidden", !document.getElementById("visReport")?.checked);
+      if (tipsCard) tipsCard.classList.toggle("hidden", !document.getElementById("visTips")?.checked);
       if (hkBar) hkBar.classList.toggle("hidden", !document.getElementById("visHotkeys")?.checked);
 
       setTimeout(resizeCanvas, 50);
@@ -1690,7 +1742,10 @@
           preview: !!document.getElementById("visPreview")?.checked,
           chapter: !!document.getElementById("visChapter")?.checked,
           queue: !!document.getElementById("visQueue")?.checked,
-          hotkeys: !!document.getElementById("visHotkeys")?.checked
+          hotkeys: !!document.getElementById("visHotkeys")?.checked,
+          radar: !!document.getElementById("visRadar")?.checked,
+          report: !!document.getElementById("visReport")?.checked,
+          tips: !!document.getElementById("visTips")?.checked
         },
         hkLabels: {
           "1": document.getElementById("hkLabel1")?.value || "盛り上がりピーク",
@@ -1767,6 +1822,9 @@
           if (document.getElementById("visChapter")) document.getElementById("visChapter").checked = p.vis.chapter !== false;
           if (document.getElementById("visQueue")) document.getElementById("visQueue").checked = p.vis.queue !== false;
           if (document.getElementById("visHotkeys")) document.getElementById("visHotkeys").checked = p.vis.hotkeys !== false;
+          if (document.getElementById("visRadar")) document.getElementById("visRadar").checked = p.vis.radar !== false;
+          if (document.getElementById("visReport")) document.getElementById("visReport").checked = p.vis.report !== false;
+          if (document.getElementById("visTips")) document.getElementById("visTips").checked = p.vis.tips !== false;
         }
         if (p.hkLabels) {
           if (p.hkLabels["1"] && document.getElementById("hkLabel1")) document.getElementById("hkLabel1").value = p.hkLabels["1"];
@@ -2694,6 +2752,7 @@
         const line = document.createElement("div");
         const amtStr = data.amountLabel || (amtNum > 0 ? `¥${amtNum.toLocaleString("ja-JP")}` : "SUPER CHAT");
         line.innerHTML = `<span class="u" style="color:#fbbf24;">💎 ${data.user || "@supporter"} (${amtStr}):</span> ${data.message || ""}`;
+        line.dataset.spTtsDonation = "1"; // 投げ銭バナーと二重に読まないよう目印
         ovChat.appendChild(line);
         while (ovChat.children.length > spChatMaxLines()) ovChat.removeChild(ovChat.firstChild);
       }
@@ -4864,6 +4923,7 @@
         line.dataset.spThemeNo = String(spSession.chatCount);
         if (typeof spThemeFeedLine === "function") spThemeFeedLine(line, user, text);
         spMoodUpdate(text);
+        if (line.dataset.spTtsDonation !== "1" && typeof spTtsReadChat === "function") spTtsReadChat(user, text, text.startsWith("\uD83D\uDCB0") ? "donation" : (spIsQuestion(text) ? "question" : "chat"));
         if (document.getElementById("optKeywordFx")?.checked !== false) {
           const kws = (document.getElementById("cfgKeywords")?.value || "草,神,ナイス,888").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
           if (kws.some(function (k) { return text.includes(k); }) && typeof window.triggerCommentFx === "function") window.triggerCommentFx(text);
@@ -5605,12 +5665,412 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
               if (!spSession.tipMinutes) spSession.tipMinutes = [];
               spSession.tipMinutes.push(Math.floor((Date.now() - spSession.startAt) / 60000));
               if (typeof spClipNote === "function") spClipNote("投げ銭", amt ? ("投げ銭 ¥" + amt[1]) : "投げ銭");
+              if (window.spUseRealChat === true && typeof spTtsReadChat === "function") {
+                const donSub = b.querySelector(".don-sub") || b.querySelector(".don-main");
+                spTtsReadChat(null, (donSub ? donSub.textContent : b.textContent || "").trim(), "donation");
+              }
             }
           });
         });
       });
     });
     spDonationObserver.observe(document.body, { childList: true, subtree: true });
+
+    // ===== コメント読み上げ (TTS) =====
+    // 声のエンジン: ブラウザ標準 (speechSynthesis, 設定不要) / VOICEVOX (ずんだもん等、無料。
+    // PCにVOICEVOXを入れて起動しておく。localhost:50021 のHTTP APIを呼ぶ) /
+    // AssistantSeika (CeVIO AI・A.I.VOICE・VOICEROID等。有料ソフト + 無料のAssistantSeika。
+    // localhost:7180 のHTTP APIに GET /SAVE2/{cid}?text=... で音声(WAV)を取る)。
+    // ゆっくり (AquesTalk) は有料ライセンスが必要でブラウザから呼べないため非対応。
+    const SP_TTS_VOICEVOX_DEFAULT_URL = "http://localhost:50021";
+    const SP_TTS_SEIKA_DEFAULT_URL = "http://localhost:7180";
+    const SP_TTS_VOICEVOX_DEFAULT_SPEAKER = 3; // ずんだもん ノーマル
+    const SP_TTS_QUEUE_MAX = 8;
+    const SP_TTS_SAMPLE = "こんにちは。StreamPulseの読み上げテストです。";
+    let spTtsQueue = [];
+    let spTtsSpeaking = false;
+    let spTtsVoicevoxOk = null; // null=未確認, true=接続可, false=接続不可
+    let spTtsSeikaOk = null; // null=未確認, true=接続可, false=接続不可
+    let spTtsVoicevoxSpeakers = []; // [{id, name, style}]
+    let spTtsBrowserVoices = [];
+    let spTtsSavedVoice = "";
+    let spTtsEngineFallbackWarned = false;
+
+    function spTtsGet(id) { return document.getElementById(id); }
+    function spTtsCfg() {
+      const rateEl = spTtsGet("cfgTtsRate");
+      const volEl = spTtsGet("cfgTtsVolume");
+      const rateNum = rateEl ? Number(rateEl.value) : NaN;
+      const volNum = volEl ? Number(volEl.value) : NaN;
+      return {
+        enabled: spTtsGet("cfgTtsEnabled")?.checked === true,
+        engine: spTtsGet("cfgTtsEngine")?.value || "browser",
+        voice: spTtsGet("cfgTtsVoice")?.value || "",
+        mode: spTtsGet("cfgTtsMode")?.value || "all",
+        readName: spTtsGet("cfgTtsReadName")?.checked !== false,
+        rate: isFinite(rateNum) ? rateNum : 1,
+        volume: isFinite(volNum) ? volNum : 80,
+        vvUrl: (spTtsGet("cfgTtsVoicevoxUrl")?.value || SP_TTS_VOICEVOX_DEFAULT_URL).replace(/\/+$/, ""),
+        seikaUrl: (spTtsGet("cfgTtsSeikaUrl")?.value || SP_TTS_SEIKA_DEFAULT_URL).replace(/\/+$/, ""),
+        seikaCid: (spTtsGet("cfgTtsSeikaCid")?.value || "").trim(),
+      };
+    }
+    function spTtsClean(text) {
+      let t = String(text || "").replace(/https?:\/\/\S+/g, " ").replace(/www\.\S+/g, " ");
+      t = t.replace(/\s+/g, " ").trim();
+      if (t.length > 120) t = t.slice(0, 120);
+      return t;
+    }
+    function spTtsShouldRead(kind) {
+      const mode = spTtsCfg().mode;
+      if (mode === "question") return kind === "question";
+      if (mode === "questionDonation") return kind === "question" || kind === "donation";
+      return true; // all
+    }
+    // kind: "chat" | "question" | "donation"。実配信のチャットだけ呼ぶこと（デモは読まない）。
+    // 投げ銭はバナー経由で読み、チャット行の💰スーパーチャット行はここでは読まない（二重読み防止）。
+    function spTtsReadChat(user, text, kind) {
+      if (!spTtsCfg().enabled) return;
+      if (!spTtsShouldRead(kind || "chat")) return;
+      const clean = spTtsClean(text);
+      if (!clean) return;
+      let speak = clean;
+      if (kind !== "donation" && spTtsCfg().readName && user) {
+        speak = user + "さん、" + clean;
+      }
+      spTtsEnqueue({ text: speak, kind: kind || "chat" });
+    }
+    function spTtsEnqueue(item) {
+      spTtsQueue.push(item);
+      while (spTtsQueue.length > SP_TTS_QUEUE_MAX) spTtsQueue.shift();
+      spTtsPump();
+    }
+    async function spTtsPump() {
+      if (spTtsSpeaking || !spTtsQueue.length) return;
+      spTtsSpeaking = true;
+      const item = spTtsQueue.shift();
+      try {
+        await spTtsSpeakItem(item.text);
+      } catch (e) {
+        // 読み上げ失敗は落とさない（次の行へ）
+      }
+      spTtsSpeaking = false;
+      if (spTtsQueue.length) spTtsPump();
+    }
+    function spTtsWithTimeout(ms) {
+      const c = new AbortController();
+      const t = setTimeout(() => c.abort(), ms);
+      return { signal: c.signal, done: () => clearTimeout(t) };
+    }
+    async function spTtsSpeakItem(text) {
+      const cfg = spTtsCfg();
+      if (cfg.engine === "assistantseika") {
+        try {
+          await spTtsSpeakSeika(text, cfg);
+          return;
+        } catch (e) {
+          // AssistantSeikaに繋がらないときはブラウザの声にフォールバック（1回だけお知らせ）
+          if (!spTtsEngineFallbackWarned) {
+            spTtsEngineFallbackWarned = true;
+            if (typeof showToast === "function") showToast("⚠️ AssistantSeikaに接続できないため、ブラウザの声で読み上げます");
+          }
+        }
+      }
+      if (cfg.engine === "voicevox") {
+        try {
+          await spTtsSpeakVoicevox(text, cfg);
+          return;
+        } catch (e) {
+          // VOICEVOXに繋がらないときはブラウザの声にフォールバック（1回だけお知らせ）
+          if (!spTtsEngineFallbackWarned) {
+            spTtsEngineFallbackWarned = true;
+            if (typeof showToast === "function") showToast("⚠️ VOICEVOXに接続できないため、ブラウザの声で読み上げます");
+          }
+        }
+      }
+      await spTtsSpeakBrowser(text, cfg);
+    }
+    function spTtsSpeakBrowser(text, cfg) {
+      return new Promise((resolve) => {
+        try {
+          if (!("speechSynthesis" in window)) { resolve(); return; }
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          u.rate = Math.min(2, Math.max(0.5, cfg.rate || 1));
+          u.volume = Math.min(1, Math.max(0, (cfg.volume ?? 80) / 100));
+          if (cfg.voice) {
+            const v = (window.speechSynthesis.getVoices() || []).find((vv) => vv.name === cfg.voice);
+            if (v) u.voice = v;
+          }
+          let done = false;
+          const finish = () => { if (!done) { done = true; resolve(); } };
+          u.onend = finish;
+          u.onerror = finish;
+          window.speechSynthesis.speak(u);
+          setTimeout(finish, 30000); // onendが来ない場合の保険
+        } catch (e) { resolve(); }
+      });
+    }
+    async function spTtsSpeakVoicevox(text, cfg) {
+      const speaker = spTtsVoicevoxSpeakerId(cfg);
+      const t1 = spTtsWithTimeout(8000);
+      let qRes;
+      try {
+        qRes = await fetch(cfg.vvUrl + "/audio_query?text=" + encodeURIComponent(text) + "&speaker=" + speaker, { method: "POST", signal: t1.signal });
+      } finally { t1.done(); }
+      if (!qRes || !qRes.ok) throw new Error("audio_query failed: " + (qRes && qRes.status));
+      const query = await qRes.json();
+      query.speedScale = Math.min(2, Math.max(0.5, cfg.rate || 1));
+      query.volumeScale = Math.min(1, Math.max(0, (cfg.volume ?? 80) / 100));
+      const t2 = spTtsWithTimeout(20000);
+      let sRes;
+      try {
+        sRes = await fetch(cfg.vvUrl + "/synthesis?speaker=" + speaker, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(query), signal: t2.signal });
+      } finally { t2.done(); }
+      if (!sRes || !sRes.ok) throw new Error("synthesis failed: " + (sRes && sRes.status));
+      const blob = await sRes.blob();
+      const url = URL.createObjectURL(blob);
+      try {
+        await new Promise((resolve) => {
+          const a = new Audio(url);
+          let done = false;
+          const finish = () => { if (!done) { done = true; resolve(); } };
+          a.onended = finish;
+          a.onerror = finish;
+          a.play().catch(finish);
+          setTimeout(finish, 30000);
+        });
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      spTtsVoicevoxOk = true;
+    }
+    function spTtsVoicevoxSpeakerId(cfg) {
+      const v = cfg && cfg.voice ? cfg.voice : "";
+      if (v && String(v).indexOf("vv:") === 0) {
+        const n = Number(v.slice(3));
+        if (isFinite(n)) return n;
+      }
+      return SP_TTS_VOICEVOX_DEFAULT_SPEAKER;
+    }
+    // AssistantSeika: GET {base}/SAVE2/{cid}?text=... が audio/wav を返す
+    // (AssistantSeikaのHTTP機能 PetitGateHttp, ポート7180)。
+    // Audio要素で直接鳴らす（fetchしないので再生にCORSは関係ない）。
+    // 対応する声: CeVIO AI / CeVIO / A.I.VOICE / VOICEROID等の
+    // AssistantSeika対応製品。cidはAssistantSeikaの「話者一覧」タブで確認する。
+    function spTtsSpeakSeika(text, cfg) {
+      return new Promise((resolve, reject) => {
+        try {
+          if (!cfg.seikaCid) { reject(new Error("no seika cid")); return; }
+          const url = cfg.seikaUrl + "/SAVE2/" + encodeURIComponent(cfg.seikaCid) + "?text=" + encodeURIComponent(text);
+          const a = new Audio(url);
+          a.volume = Math.min(1, Math.max(0, (cfg.volume ?? 80) / 100));
+          a.playbackRate = Math.min(2, Math.max(0.5, cfg.rate || 1));
+          let done = false;
+          const finish = (ok) => { if (!done) { done = true; if (ok) { spTtsSeikaOk = true; resolve(); } else reject(new Error("seika audio failed")); } };
+          a.onended = () => finish(true);
+          a.onerror = () => finish(false);
+          const p = a.play();
+          if (p && typeof p.catch === "function") p.catch(() => finish(false));
+          setTimeout(() => finish(false), 30000); // onended/onerrorが来ない場合の保険
+        } catch (e) { reject(e); }
+      });
+    }
+    async function spTtsCheckSeika(showResult) {
+      const cfg = spTtsCfg();
+      const statusEl = spTtsGet("ttsSeikaStatus");
+      const setStatus = (t) => { if (statusEl) statusEl.textContent = t; };
+      if (!cfg.seikaCid) {
+        setStatus("話者（cid）を入力してください");
+        if (showResult && typeof showToast === "function") showToast("話者（cid）を入力してください。cidはAssistantSeikaの「話者一覧」タブで確認できます");
+        return false;
+      }
+      try {
+        await new Promise((resolve, reject) => {
+          const url = cfg.seikaUrl + "/SAVE2/" + encodeURIComponent(cfg.seikaCid) + "?text=" + encodeURIComponent("テスト");
+          const a = new Audio(url);
+          let done = false;
+          const ok = () => { if (!done) { done = true; resolve(); } };
+          const ng = () => { if (!done) { done = true; reject(new Error("seika check failed")); } };
+          a.oncanplaythrough = ok;
+          a.onloadeddata = ok;
+          a.onerror = ng;
+          setTimeout(ng, 5000);
+        });
+        spTtsSeikaOk = true;
+        setStatus("接続OK");
+        if (showResult && typeof showToast === "function") showToast("✅ AssistantSeikaに接続できました");
+        return true;
+      } catch (e) {
+        spTtsSeikaOk = false;
+        setStatus("接続できません（AssistantSeikaのHTTP機能を起動してください）");
+        if (showResult && typeof showToast === "function") showToast("⚠️ AssistantSeikaに接続できませんでした。AssistantSeikaのHTTP機能が起動しているか確認してください");
+        return false;
+      }
+    }
+    // エンジンごとに設定行の表示を切り替える（AssistantSeika選択時はcid行だけ表示）
+    function spTtsRefreshEngineRows() {
+      const cfg = spTtsCfg();
+      const isSeika = cfg.engine === "assistantseika";
+      const isVv = cfg.engine === "voicevox";
+      const show = (id, on) => { const el = spTtsGet(id); if (el) el.style.display = on ? "" : "none"; };
+      show("ttsVoiceRow", !isSeika);
+      show("ttsVoicevoxUrlRow", isVv);
+      show("ttsVoicevoxStatusRow", isVv);
+      show("btnTtsCheckVoicevox", isVv);
+      show("ttsSeikaUrlRow", isSeika);
+      show("ttsSeikaCidRow", isSeika);
+      show("ttsSeikaStatusRow", isSeika);
+      show("btnTtsCheckSeika", isSeika);
+    }
+
+    async function spTtsCheckVoicevox(showResult) {
+      const cfg = spTtsCfg();
+      const statusEl = spTtsGet("ttsVoicevoxStatus");
+      const setStatus = (t) => { if (statusEl) statusEl.textContent = t; };
+      try {
+        const t = spTtsWithTimeout(3000);
+        let res;
+        try {
+          res = await fetch(cfg.vvUrl + "/version", { signal: t.signal });
+        } finally { t.done(); }
+        if (!res || !res.ok) throw new Error("version check failed");
+        spTtsVoicevoxOk = true;
+        await spTtsLoadVoicevoxSpeakers();
+        const names = spTtsVoicevoxSpeakers.slice(0, 3).map((s) => s.name + "（" + s.style + "）").join("、");
+        setStatus("接続OK" + (names ? "（" + names + " 他）" : ""));
+        if (showResult && typeof showToast === "function") showToast("✅ VOICEVOXに接続できました");
+        return true;
+      } catch (e) {
+        spTtsVoicevoxOk = false;
+        setStatus("接続できません（VOICEVOXを起動してください）");
+        if (showResult && typeof showToast === "function") showToast("⚠️ VOICEVOXに接続できませんでした。VOICEVOXを起動してから再度お試しください");
+        return false;
+      }
+    }
+    async function spTtsLoadVoicevoxSpeakers() {
+      const cfg = spTtsCfg();
+      try {
+        const t = spTtsWithTimeout(5000);
+        let res;
+        try {
+          res = await fetch(cfg.vvUrl + "/speakers", { signal: t.signal });
+        } finally { t.done(); }
+        if (!res || !res.ok) throw new Error("speakers failed");
+        const list = await res.json();
+        spTtsVoicevoxSpeakers = [];
+        (list || []).forEach((sp) => {
+          (sp.styles || []).forEach((st) => {
+            spTtsVoicevoxSpeakers.push({ id: st.id, name: sp.name, style: st.name });
+          });
+        });
+      } catch (e) {
+        spTtsVoicevoxSpeakers = [];
+      }
+      spTtsRefreshVoiceList();
+    }
+    function spTtsRefreshVoices() {
+      try {
+        if ("speechSynthesis" in window) {
+          spTtsBrowserVoices = (window.speechSynthesis.getVoices() || []).filter((v) => (v.lang || "").toLowerCase().indexOf("ja") === 0);
+        }
+      } catch (e) {}
+      spTtsRefreshVoiceList();
+    }
+    function spTtsRefreshVoiceList() {
+      const sel = spTtsGet("cfgTtsVoice");
+      if (!sel) return;
+      const cfg = spTtsCfg();
+      const keep = sel.value || spTtsSavedVoice || "";
+      sel.innerHTML = "";
+      const auto = document.createElement("option");
+      auto.value = "";
+      auto.textContent = "（自動）";
+      sel.appendChild(auto);
+      if (cfg.engine === "assistantseika") {
+        const o = document.createElement("option");
+        o.value = "";
+        o.textContent = "AssistantSeika（下のcidで指定）";
+        sel.appendChild(o);
+      } else if (cfg.engine === "voicevox") {
+        const list = spTtsVoicevoxSpeakers.length ? spTtsVoicevoxSpeakers : [
+          { id: 3, name: "ずんだもん", style: "ノーマル" },
+          { id: 1, name: "ずんだもん", style: "あまあま" },
+          { id: 0, name: "四国めたん", style: "あまあま" },
+          { id: 2, name: "四国めたん", style: "ノーマル" },
+        ];
+        list.forEach((s) => {
+          const o = document.createElement("option");
+          o.value = "vv:" + s.id;
+          o.textContent = s.name + "（" + s.style + "）";
+          sel.appendChild(o);
+        });
+      } else {
+        spTtsBrowserVoices.forEach((v) => {
+          const o = document.createElement("option");
+          o.value = v.name;
+          o.textContent = v.name;
+          sel.appendChild(o);
+        });
+      }
+      if (keep) {
+        const found = Array.from(sel.options).some((o) => o.value === keep);
+        if (found) sel.value = keep;
+      }
+    }
+    function spTtsApplySavedVoice(saved) {
+      if (typeof saved === "string" && saved) spTtsSavedVoice = saved;
+      spTtsRefreshVoiceList();
+      spTtsRefreshEngineRows();
+      if (spTtsCfg().engine === "assistantseika") spTtsCheckSeika(false);
+    }
+    function spTtsTest() {
+      const cfg = spTtsCfg();
+      if (!cfg.enabled) {
+        if (typeof showToast === "function") showToast("読み上げがOFFです。まず「読み上げを使う」をONにしてください");
+        return;
+      }
+      spTtsEnqueue({ text: SP_TTS_SAMPLE, kind: "chat" });
+    }
+    function spTtsInit() {
+      const engineSel = spTtsGet("cfgTtsEngine");
+      if (engineSel) engineSel.addEventListener("change", () => {
+        if (engineSel.value === "voicevox") spTtsCheckVoicevox(false);
+        if (engineSel.value === "assistantseika") spTtsCheckSeika(false);
+        spTtsRefreshVoiceList();
+        spTtsRefreshEngineRows();
+      });
+      const rateEl = spTtsGet("cfgTtsRate");
+      if (rateEl) rateEl.addEventListener("input", () => { const s = spTtsGet("cfgTtsRateVal"); if (s) s.textContent = Number(rateEl.value).toFixed(1); });
+      const volEl = spTtsGet("cfgTtsVolume");
+      if (volEl) volEl.addEventListener("input", () => { const s = spTtsGet("cfgTtsVolumeVal"); if (s) s.textContent = volEl.value; });
+      const testBtn = spTtsGet("btnTtsTest");
+      if (testBtn) testBtn.addEventListener("click", spTtsTest);
+      const checkBtn = spTtsGet("btnTtsCheckVoicevox");
+      if (checkBtn) checkBtn.addEventListener("click", () => spTtsCheckVoicevox(true));
+      const checkSeikaBtn = spTtsGet("btnTtsCheckSeika");
+      if (checkSeikaBtn) checkSeikaBtn.addEventListener("click", () => spTtsCheckSeika(true));
+      try {
+        if ("speechSynthesis" in window && window.speechSynthesis.addEventListener) {
+          window.speechSynthesis.addEventListener("voiceschanged", spTtsRefreshVoices);
+        }
+      } catch (e) {}
+      spTtsRefreshVoices();
+      spTtsRefreshEngineRows();
+      // 接続確認は起動時に1回だけ（繋がらなくてもエラーにしない）
+      if (spTtsCfg().engine === "assistantseika") spTtsCheckSeika(false);
+      else spTtsCheckVoicevox(false);
+    }
+    window.spTtsReadChat = spTtsReadChat;
+    window.spTtsSpeak = function (text) { spTtsEnqueue({ text: String(text || ""), kind: "chat" }); };
+    window.spTtsTest = spTtsTest;
+    window.spTtsCheckVoicevox = spTtsCheckVoicevox;
+    window.spTtsCheckSeika = spTtsCheckSeika;
+    window.spTtsRefreshVoices = spTtsRefreshVoices;
+    window.spTtsRefreshEngineRows = spTtsRefreshEngineRows;
+    window.spTtsApplySavedVoice = spTtsApplySavedVoice;
+    window.spTtsState = function () { return { queue: spTtsQueue.length, speaking: spTtsSpeaking, voicevoxOk: spTtsVoicevoxOk, seikaOk: spTtsSeikaOk, speakers: spTtsVoicevoxSpeakers.length }; };
+    spTtsInit();
 
     // ===== (4) 沈黙アラート：コメントが途絶えたら話題のきっかけを表示 =====
     const SP_TOPICS = [
@@ -6211,6 +6671,16 @@ window.spBuildReportData = spBuildReportData;
         base.transPrefix = document.getElementById("cfgTransPrefix")?.value || "[翻訳]";
         base.autoTranslate = chk("optAutoTranslate", true);
         base.keywordFx = chk("optKeywordFx", true);
+        base.ttsEnabled = chk("cfgTtsEnabled", false);
+        base.ttsEngine = document.getElementById("cfgTtsEngine")?.value || "browser";
+        base.ttsVoice = document.getElementById("cfgTtsVoice")?.value || "";
+        base.ttsMode = document.getElementById("cfgTtsMode")?.value || "all";
+        base.ttsRate = num("cfgTtsRate", 1);
+        base.ttsVolume = num("cfgTtsVolume", 80);
+        base.ttsReadName = chk("cfgTtsReadName", true);
+        base.ttsVoicevoxUrl = document.getElementById("cfgTtsVoicevoxUrl")?.value || "http://localhost:50021";
+        base.ttsSeikaUrl = document.getElementById("cfgTtsSeikaUrl")?.value || "http://localhost:7180";
+        base.ttsSeikaCid = document.getElementById("cfgTtsSeikaCid")?.value || "";
         return base;
       };
     }
@@ -6241,6 +6711,19 @@ window.spBuildReportData = spBuildReportData;
           if (typeof p.transPrefix === "string" && document.getElementById("cfgTransPrefix")) document.getElementById("cfgTransPrefix").value = p.transPrefix;
           setChk("optAutoTranslate", p.autoTranslate);
           setChk("optKeywordFx", p.keywordFx);
+          setChk("cfgTtsEnabled", p.ttsEnabled);
+          if (typeof p.ttsEngine === "string" && document.getElementById("cfgTtsEngine")) document.getElementById("cfgTtsEngine").value = p.ttsEngine;
+          if (typeof p.ttsMode === "string" && document.getElementById("cfgTtsMode")) document.getElementById("cfgTtsMode").value = p.ttsMode;
+          setNum("cfgTtsRate", p.ttsRate);
+          setNum("cfgTtsVolume", p.ttsVolume);
+          setChk("cfgTtsReadName", p.ttsReadName);
+          if (typeof p.ttsVoicevoxUrl === "string" && document.getElementById("cfgTtsVoicevoxUrl")) document.getElementById("cfgTtsVoicevoxUrl").value = p.ttsVoicevoxUrl;
+          if (typeof p.ttsSeikaUrl === "string" && document.getElementById("cfgTtsSeikaUrl")) document.getElementById("cfgTtsSeikaUrl").value = p.ttsSeikaUrl;
+          if (typeof p.ttsSeikaCid === "string" && document.getElementById("cfgTtsSeikaCid")) document.getElementById("cfgTtsSeikaCid").value = p.ttsSeikaCid;
+          if (typeof p.ttsVoice === "string" && typeof window.spTtsApplySavedVoice === "function") window.spTtsApplySavedVoice(p.ttsVoice);
+          if (typeof window.spTtsRefreshEngineRows === "function") window.spTtsRefreshEngineRows();
+          if (document.getElementById("cfgTtsRate")) { const _rv = document.getElementById("cfgTtsRateVal"); if (_rv) _rv.textContent = Number(document.getElementById("cfgTtsRate").value).toFixed(1); }
+          if (document.getElementById("cfgTtsVolume")) { const _vv = document.getElementById("cfgTtsVolumeVal"); if (_vv) _vv.textContent = document.getElementById("cfgTtsVolume").value; }
           if (typeof window.spApplySensDefault === "function") window.spApplySensDefault();
         } catch (e) {}
       };
@@ -7055,3 +7538,6 @@ window.spBuildReportData = spBuildReportData;
   window.spStopVad = stopVad;
 })();
 </script>
+
+</body>
+</html>
