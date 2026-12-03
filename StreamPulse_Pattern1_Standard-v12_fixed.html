@@ -150,7 +150,7 @@
     .sens-top { display: flex; justify-content: space-between; font-size: 11.5px; }
     input[type="range"] {
       -webkit-appearance: none; width: 100%; height: 5px; border-radius: 3px;
-      background: linear-gradient(90deg, #3b82f6 0%, #a855f7 72%, #2b303c 72%); outline: none; cursor: pointer;
+      background: linear-gradient(90deg, #3b82f6 0%, #a855f7 var(--fill, 72%), #2b303c var(--fill, 72%)); outline: none; cursor: pointer;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
@@ -562,6 +562,100 @@
       header { padding: 8px 14px; }
     }
     /* SP-UIPOLISH-END */
+    /* SP-UITRIAL-START (2026-12-03, UI trial v1: UI UX Pro Max + Muse UI Lab) */
+    :root {
+      --bg-main: #0b0d12;
+      --bg-card: #141824;
+      --bg-panel: #1b2130;
+      --bg-input: #0f131c;
+      --border: #2a3140;
+      --border-hi: #3d465c;
+      --text-3: #8b98ab;
+      --bg-hover: #1e2432;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-card: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.25);
+      --dur-fast: 150ms;
+      --dur-med: 250ms;
+    }
+    .ic { width: 1.05em; height: 1.05em; vertical-align: -0.18em; flex: none; }
+    button, .plat-btn, .hk-chip, .menu-action, .cfg-tab-btn, label.btn-sm { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .btn, .btn-sm, .btn-full, .plat-btn, .cfg-tab-btn { transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, opacity var(--dur-fast) ease, transform var(--dur-fast) ease; }
+    .btn:active, .btn-sm:active, .btn-full:active, .plat-btn:active { transform: translateY(1px); }
+    .plat-btn { min-height: 44px; }
+    .card { border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+    .card:hover { border-color: var(--border-hi); }
+    .btn-sm:hover, .btn-full:hover { background: var(--bg-hover); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    /* SP-UITRIAL-END */
+    /* SP-UITRIAL2-START (2026-12-03, UI trial v2: frontend-design + awesome-design-md + impeccable + taste-skill) */
+    :root {
+      --radius-card: 10px;
+      --radius-hero: 12px;
+      --radius-inner: 8px;
+      --border-hero: rgba(34,211,238,0.35);
+      --border-hero-hi: rgba(34,211,238,0.55);
+    }
+    /* 1. カードの階層を分ける（SaaSカードキットの均一化をやめる） */
+    .card { border-radius: var(--radius-card); box-shadow: none; }
+    .card:has(> #previewBox) { border-radius: var(--radius-hero); border-color: var(--border-hero); }
+    .card:has(> #previewBox):hover { border-color: var(--border-hero-hi); }
+    .wave-wrap, .preview-box { border-radius: var(--radius-inner); }
+    /* 2. タイポグラフィの役割をはっきりさせる */
+    .card-title { font-size: 14px; letter-spacing: -0.01em; text-wrap: balance; }
+    .card-sub { font-size: 11.5px; line-height: 1.5; }
+    .ov-chat { font-size: 12px; line-height: 1.55; }
+    .q-txt { font-size: 12.5px; line-height: 1.6; }
+    table { font-size: 12px; }
+    .t-time { font-size: 12px; font-variant-numeric: tabular-nums; }
+    #liveTimer { font-variant-numeric: tabular-nums; }
+    /* 3. 間隔のリズム（中は詰めて、外は分ける） */
+    .card-header { margin-bottom: 6px; }
+    .row-top, body.layout-standard .row-top { grid-template-columns: 1.6fr 1.25fr; }
+    .connect-desc { line-height: 1.6; }
+    /* 4. 設定モーダルを平らにする（入れ子のカードをやめる） */
+    .setting-box { background: transparent; border: none; border-top: 1px solid var(--border); border-radius: 0; padding: 12px 2px; }
+    .cfg-pane .setting-box:first-child { border-top: none; }
+    .setting-box h4 { font-size: 13px; color: var(--text-1); margin-bottom: 10px; }
+    .setting-box h4 .ic { color: var(--cyan); }
+    .setting-row { font-size: 12.5px; margin-bottom: 10px; }
+    .setting-row input[type="number"], .setting-row input[type="text"], .setting-row select { font-size: 12.5px; padding: 6px 10px; border-radius: 8px; }
+    /* 5. ブラウザの持ち物もデザインする */
+    ::selection { background: rgba(34,211,238,0.28); color: #f8fafc; }
+    input, textarea, select { caret-color: var(--cyan); }
+    .table-wrap, .q-list, .ov-chat, .report-body, .tips-body, .modal-card { scrollbar-width: thin; scrollbar-color: #3d465c transparent; }
+    .table-wrap::-webkit-scrollbar, .q-list::-webkit-scrollbar, .ov-chat::-webkit-scrollbar, .report-body::-webkit-scrollbar, .tips-body::-webkit-scrollbar, .modal-card::-webkit-scrollbar { width: 8px; height: 8px; }
+    .table-wrap::-webkit-scrollbar-thumb, .q-list::-webkit-scrollbar-thumb, .ov-chat::-webkit-scrollbar-thumb, .report-body::-webkit-scrollbar-thumb, .tips-body::-webkit-scrollbar-thumb, .modal-card::-webkit-scrollbar-thumb { background: #3d465c; border-radius: 4px; }
+    .table-wrap::-webkit-scrollbar-track, .q-list::-webkit-scrollbar-track, .ov-chat::-webkit-scrollbar-track, .report-body::-webkit-scrollbar-track, .tips-body::-webkit-scrollbar-track, .modal-card::-webkit-scrollbar-track { background: transparent; }
+    /* 6. ボタンの寸法をそろえる */
+    .btn-sm { padding: 6px 12px; border-radius: 8px; min-height: 30px; }
+    .cfg-tab-btn { padding: 8px 14px; border-radius: 8px; }
+    /* SP-UITRIAL2-END */
+    /* SP-LAYOUTFIX-START (2026-12-03: はみ出し修正＋レーダー挙動修正) */
+    main { overflow-y: auto; overflow-x: hidden; }
+    body.layout-standard .row-top { flex: 1.05 0 205px; }
+    body.layout-standard main > .row-mid:nth-child(2) { flex: 1 0 132px; }
+    body.layout-standard main > .row-mid:nth-child(3) { flex: 0.9 0 130px; }
+    body.layout-standard main > .row-mid:nth-child(4) { flex: 1 0 195px; }
+    .wave-wrap { min-height: 66px; }
+    .sens-row { margin-top: 4px; gap: 2px; }
+    .radar-list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+    #radarCard > p { margin-top: 4px !important; }
+    .review-import { padding-top: 8px !important; padding-bottom: 8px !important; }
+    .review-import > p { margin-top: 2px !important; margin-bottom: 6px !important; line-height: 1.4 !important; }
+    #spReviewImportResult { margin-top: 6px !important; }
+    @media (max-width: 1500px) {
+      body.layout-standard main > .row-mid:nth-child(4) { flex: 1 0 220px; }
+    }
+    @media (max-width: 1400px) {
+      body.layout-standard .row-top { flex: 1.05 0 215px; }
+      body.layout-standard main > .row-mid:nth-child(4) { flex: 1 0 250px; }
+    }
+    /* SP-LAYOUTFIX-END */
   </style>
 </head>
 <body class="layout-standard">
@@ -585,7 +679,7 @@
       <div class="platform-tabs" id="platTabs">
         <button type="button" class="plat-btn active" data-plat="YouTube Live">▶ YouTube Live</button>
         <button type="button" class="plat-btn" data-plat="Twitch">◈ Twitch</button>
-        <button type="button" class="plat-btn" data-plat="Demo">⚡ デモ接続（即確認）</button>
+        <button type="button" class="plat-btn" data-plat="Demo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></svg> デモ接続（即確認）</button>
       </div>
 
       <div class="form-group">
@@ -603,25 +697,25 @@
       <!-- SP-PAINPOINT-CHECKLIST-START -->
       <div class="precheck" id="preStreamChecklist">
         <div class="precheck-head">
-          <span>✅ 配信前チェックリスト</span>
+          <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335" /> <path d="m9 11 3 3L22 4" /></svg> 配信前チェックリスト</span>
           <span class="precheck-count" id="preCheckCount">0/4 完了</span>
         </div>
         <div class="precheck-row">
           <span class="precheck-dot" data-check="mic">○</span>
           <span class="precheck-label">マイクテスト</span>
-          <button type="button" class="btn-sm" id="btnMicTest">🎙️ マイクをテスト</button>
+          <button type="button" class="btn-sm" id="btnMicTest"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" /></svg> マイクをテスト</button>
           <span class="precheck-status" id="micTestStatus">未実施（5秒間計測）</span>
         </div>
         <div class="precheck-meter"><div class="precheck-meter-fill" id="micLevelBar"></div></div>
         <div class="precheck-row">
-          <span class="precheck-label">🎙️ マイク監視（VAD）</span>
+          <span class="precheck-label"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" /></svg> マイク監視（VAD）</span>
           <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="cfgVadEnabled" /> 配信中の無音を検出する</label>
           <span class="precheck-status" id="vadStatus">OFF</span>
         </div>
         <div class="precheck-row">
           <span class="precheck-dot" data-check="obs">○</span>
           <span class="precheck-label">OBS接続テスト</span>
-          <button type="button" class="btn-sm" id="btnObsTest">🎥 OBSに接続テスト</button>
+          <button type="button" class="btn-sm" id="btnObsTest"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /></svg> OBSに接続テスト</button>
           <span class="precheck-status" id="obsTestStatus">未実施</span>
         </div>
         <div class="precheck-row">
@@ -633,7 +727,7 @@
           <span class="precheck-dot" data-check="title">○</span>
           <span class="precheck-label">告知文のタイトル</span>
           <input type="text" id="streamTitleInput" class="form-control" placeholder="例：初見さん歓迎！まったり雑談配信" style="flex:1;" />
-          <button type="button" class="btn-sm" id="btnCopyAnnounce">📋 告知文をコピー</button>
+          <button type="button" class="btn-sm" id="btnCopyAnnounce"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg> 告知文をコピー</button>
         </div>
       </div>
       <!-- SP-PAINPOINT-CHECKLIST-END -->
@@ -646,8 +740,8 @@
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>⚙️ StreamPulse 詳細環境設定 (Settings)</h3>
-        <button class="btn-sm" id="btnCloseModal">✕ 閉じる</button>
+        <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></svg> StreamPulse 詳細環境設定 (Settings)</h3>
+        <button class="btn-sm" id="btnCloseModal"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> 閉じる</button>
       </div>
 
       <div class="cfg-tabs" id="cfgTabs">
@@ -661,7 +755,7 @@
       <!-- タブ1: 全般・検知・翻訳 -->
       <div class="cfg-pane active" id="tab-general">
         <div class="setting-box">
-          <h4>🔥 盛り上がり検知アルゴリズム</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></svg> 盛り上がり検知アルゴリズム</h4>
           <div class="setting-row"><span>検知感度デフォルト (%)</span><input type="number" id="cfgSensDefault" min="10" max="100" value="72" style="width:70px;" /></div>
           <div class="setting-row"><span>連続検知クールダウン (秒)</span><input type="number" id="cfgCooldown" min="3" max="120" value="15" style="width:70px;" /></div>
           <div class="setting-row"><span>判定ウィンドウ時間 (秒)</span><input type="number" id="cfgWindowSec" min="3" max="30" value="8" style="width:70px;" /></div>
@@ -669,7 +763,7 @@
           <div class="setting-row"><span>質問コメント自動抽出</span><input type="checkbox" id="cfgAutoQuestion" checked /></div>
         </div>
         <div class="setting-box">
-          <h4>🌐 リアルタイムコメント翻訳・フィルタ</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg> リアルタイムコメント翻訳・フィルタ</h4>
           <div class="setting-row"><span>自動翻訳表示</span><input type="checkbox" id="cfgTrans" checked /></div>
           <div class="setting-row"><span>翻訳先言語</span>
             <select id="cfgLang" style="width:130px;">
@@ -683,7 +777,7 @@
         </div>
         <!-- SP-SPAMSETTINGS-START -->
         <div class="setting-box">
-          <h4>🛡️ スパム検出・NGワード</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg> スパム検出・NGワード</h4>
           <div class="setting-row"><span>スパム検出</span><input type="checkbox" id="cfgAntiSpam" checked /></div>
           <div class="setting-row"><span>スパム検出の強さ</span>
             <select id="cfgSpamLevel" style="width:130px;">
@@ -698,7 +792,7 @@
         </div>
         <!-- SP-SPAMSETTINGS-END -->
         <div class="setting-box full-span">
-          <h4>🖥️ ウィンドウ・起動動作</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /></svg> ウィンドウ・起動動作</h4>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
             <div class="setting-row"><span>トースト通知を表示</span><input type="checkbox" id="cfgShowToast" checked /></div>
             <div class="setting-row"><span>チャプター出力時刻形式</span>
@@ -710,12 +804,23 @@
             <div class="setting-row"><span>ウィンドウ不透明度 (%)</span><input type="number" id="cfgWinOpacity" min="40" max="100" value="100" style="width:70px;" /></div>
           </div>
         </div>
+        <!-- SP-SETTINGSBACKUP-START -->
+        <div class="setting-box">
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></svg> 設定のバックアップ</h4>
+          <div style="font-size:11px; color:var(--text-2); line-height:1.5; margin-top:4px;">設定のみを保存・復元します（視聴者データやテーマは含みません）</div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button type="button" class="btn-sm" id="btnBackupExport">設定をファイルに保存</button>
+            <button type="button" class="btn-sm" id="btnBackupImport">ファイルから復元</button>
+            <input type="file" id="cfgBackupFile" accept=".json,application/json" style="display:none;" />
+          </div>
+        </div>
+        <!-- SP-SETTINGSBACKUP-END -->
       </div>
 
       <!-- タブ2: 通知音（SE）・音声 -->
       <div class="cfg-pane" id="tab-audio">
         <div class="setting-box">
-          <h4>🔊 通知音（SE）音色・再生条件</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg> 通知音（SE）音色・再生条件</h4>
           <div class="setting-row"><span>盛り上がり検知SE</span><input type="checkbox" id="cfgSe" checked /></div>
           <div class="setting-row"><span>ホットキー押下時SE</span><input type="checkbox" id="cfgHotkeySe" checked /></div>
           <div class="setting-row"><span>質問受信時SE</span><input type="checkbox" id="cfgQuestionSe" /></div>
@@ -731,21 +836,21 @@
           <div class="setting-row"><span>カスタム音声読込</span>
             <div style="display:flex;align-items:center;gap:6px;">
               <input type="file" id="cfgCustomAudioFile" accept="audio/*" style="display:none;" />
-              <button type="button" class="btn-sm" id="btnPickAudio">📂 選択</button>
+              <button type="button" class="btn-sm" id="btnPickAudio"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></svg> 選択</button>
               <span id="customAudioName" style="font-size:10.5px;color:var(--text-3);max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">未選択</span>
             </div>
           </div>
         </div>
         <div class="setting-box">
-          <h4>🎚️ シンセ波形・ピッチ・音量微調整</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg> シンセ波形・ピッチ・音量微調整</h4>
           <div class="setting-row"><span>マスター音量 (<span id="cfgSeVolVal">65</span>%)</span><input type="range" id="cfgSeVol" min="0" max="100" value="65" style="width:120px;" /></div>
           <div class="setting-row"><span>開始周波数 (Hz)</span><input type="number" id="cfgFreqStart" min="200" max="2400" value="880" style="width:80px;" /></div>
           <div class="setting-row"><span>終了周波数 (Hz)</span><input type="number" id="cfgFreqEnd" min="200" max="3000" value="1320" style="width:80px;" /></div>
           <div class="setting-row"><span>鳴動時間 (ミリ秒)</span><input type="number" id="cfgSeDur" min="80" max="1500" value="280" style="width:80px;" /></div>
-          <div class="setting-row"><span>サウンド確認</span><button type="button" class="btn-sm accent" id="btnTestSe">🔔 今すぐ試聴</button></div>
+          <div class="setting-row"><span>サウンド確認</span><button type="button" class="btn-sm accent" id="btnTestSe"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg> 今すぐ試聴</button></div>
         </div>
         <div class="setting-box">
-          <h4>💎 投げ銭・スパチャ演出</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3 8 9l4 13 4-13-2.5-6" /> <path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" /> <path d="M2 9h20" /></svg> 投げ銭・スパチャ演出</h4>
           <div class="setting-row"><span>投げ銭演出を表示</span><input type="checkbox" id="cfgDonationFxEnabled" checked /></div>
           <div class="setting-row"><span>演出スタイル</span>
             <select id="cfgDonationStyle" style="width:140px;">
@@ -783,8 +888,8 @@
           <div class="setting-row"><span>カスタム音声ファイル</span>
             <div style="display:flex;align-items:center;gap:6px;">
               <input type="file" id="cfgDonationAudioFile" accept="audio/*" style="display:none;" />
-              <button type="button" class="btn-sm" id="btnPickDonationAudio">📂 選択</button>
-              <button type="button" class="btn-sm" id="btnClearDonationAudio">🗑 削除</button>
+              <button type="button" class="btn-sm" id="btnPickDonationAudio"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></svg> 選択</button>
+              <button type="button" class="btn-sm" id="btnClearDonationAudio"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg> 削除</button>
               <span id="donationAudioName" style="font-size:10.5px;color:var(--text-3);max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
             </div>
           </div>
@@ -794,14 +899,14 @@
           <div class="setting-row"><span>高額判定 (円以上)</span><input type="number" id="cfgDonationHighTier" min="100" max="100000" step="100" value="5000" style="width:80px;" /></div>
           <div class="setting-row"><span>演出テスト</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn-sm" id="btnTestDonationNormal">💎 通常テスト</button>
-              <button type="button" class="btn-sm" id="btnTestDonationHigh">👑 高額テスト</button>
-              <button type="button" class="btn-sm" id="btnSimIncomingDonation">🎲 ランダム受信</button>
+              <button type="button" class="btn-sm" id="btnTestDonationNormal"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3 8 9l4 13 4-13-2.5-6" /> <path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" /> <path d="M2 9h20" /></svg> 通常テスト</button>
+              <button type="button" class="btn-sm" id="btnTestDonationHigh"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /> <path d="M5 21h14" /></svg> 高額テスト</button>
+              <button type="button" class="btn-sm" id="btnSimIncomingDonation"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="12" height="12" x="2" y="10" rx="2" ry="2" /> <path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6" /> <path d="M6 18h.01" /> <path d="M10 14h.01" /> <path d="M15 6h.01" /> <path d="M18 9h.01" /></svg> ランダム受信</button>
             </div>
           </div>
         </div>
         <div class="setting-box">
-          <h4>🔊 コメント読み上げ（TTS）</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg> コメント読み上げ（TTS）</h4>
           <div class="setting-row"><span>読み上げを使う</span><input type="checkbox" id="cfgTtsEnabled" /></div>
           <div class="setting-row"><span>読むコメント</span>
             <select id="cfgTtsMode" style="width:140px;">
@@ -832,9 +937,22 @@
           <div class="setting-row" id="ttsSeikaStatusRow" style="display:none;"><span>AssistantSeika接続状態</span><span id="ttsSeikaStatus" style="font-size:11px;color:var(--text-2);">未確認</span></div>
           <div class="setting-row"><span>読み上げテスト</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn-sm accent" id="btnTtsTest">🔊 試聴</button>
-              <button type="button" class="btn-sm" id="btnTtsCheckVoicevox">🔌 VOICEVOX接続確認</button>
-              <button type="button" class="btn-sm" id="btnTtsCheckSeika" style="display:none;">🔌 AssistantSeika接続確認</button>
+              <button type="button" class="btn-sm accent" id="btnTtsTest"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg> 試聴</button>
+              <button type="button" class="btn-sm" id="btnTtsCheckVoicevox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5" /> <path d="M15 8V2" /> <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z" /> <path d="M9 8V2" /></svg> VOICEVOX接続確認</button>
+              <button type="button" class="btn-sm" id="btnTtsCheckSeika" style="display:none;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5" /> <path d="M15 8V2" /> <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z" /> <path d="M9 8V2" /></svg> AssistantSeika接続確認</button>
+            </div>
+          </div>
+          <div class="setting-row" style="align-items:flex-start;"><span>読み替え表</span>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:11px;color:var(--text-2);margin-bottom:6px;">配信者名やゲーム用語の読みを登録すると、その読み方で読み上げます（例：StreamPulse→すとりーむぱるす）。</div>
+              <div id="ttsReplacementsList">
+                <div class="tts-repl-row" style="display:flex;gap:6px;margin-bottom:6px;align-items:center;">
+                  <input type="text" class="tts-repl-from" placeholder="対象（例：StreamPulse）" style="flex:1;min-width:0;" />
+                  <input type="text" class="tts-repl-to" placeholder="読み（例：すとりーむぱるす）" style="flex:1;min-width:0;" />
+                  <button type="button" class="btn-sm tts-repl-del" aria-label="この行を削除">✕</button>
+                </div>
+              </div>
+              <button type="button" class="btn-sm" id="btnTtsAddReplacement">＋ 行を追加</button>
             </div>
           </div>
           <div class="setting-row"><span style="font-size:11px; color:var(--text-2);">VOICEVOXを使うには、PCにVOICEVOXをインストールして起動しておく必要があります（無料）。ブラウザ版で接続できない場合は、HTMLをローカルサーバーから開くかexe版をお使いください。ゆっくり（AquesTalk）は有料ライセンスが必要なため使えません。AssistantSeikaを使うには、PCにAssistantSeika（無料）と読み上げソフト（CeVIO AI・A.I.VOICE等、有料）を入れて、AssistantSeikaのHTTP機能を起動しておく必要があります。話者（cid）はAssistantSeikaの「話者一覧」タブで確認できます（例：CeVIO AI さとうささら 3001、A.I.VOICE 琴葉茜 5201）。</span></div>
@@ -844,7 +962,7 @@
       <!-- タブ3: 画面配置・パネル -->
       <div class="cfg-pane" id="tab-layout">
         <div class="setting-box full-span">
-          <h4>📐 画面配置プリセット</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="7" x="3" y="3" rx="1" /> <rect width="9" height="7" x="3" y="14" rx="1" /> <rect width="5" height="7" x="16" y="14" rx="1" /></svg> 画面配置プリセット</h4>
           <div class="layout-presets" id="layoutPresets">
             <button type="button" class="lp-btn active" data-layout="layout-standard">標準配置（2段グリッド）</button>
             <button type="button" class="lp-btn" data-layout="layout-dual">2カラム縦並び（左右分割）</button>
@@ -852,7 +970,7 @@
           </div>
         </div>
         <div class="setting-box">
-          <h4>👁️ 表示パネルの個別ON/OFF</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></svg> 表示パネルの個別ON/OFF</h4>
           <div class="setting-row"><span>盛り上がり検知波形</span><input type="checkbox" id="visWave" checked /></div>
           <div class="setting-row"><span>最前面プレビュー</span><input type="checkbox" id="visPreview" checked /></div>
           <div class="setting-row"><span>チャプター自動生成</span><input type="checkbox" id="visChapter" checked /></div>
@@ -863,7 +981,7 @@
           <div class="setting-row"><span>1-4キーショートカット帯</span><input type="checkbox" id="visHotkeys" checked /></div>
         </div>
         <div class="setting-box">
-          <h4>🎨 UIアクセント・密度調整</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></svg> UIアクセント・密度調整</h4>
           <div class="setting-row"><span>メインアクセントカラー</span>
             <select id="cfgAccentColor" style="width:130px;">
               <option value="#22d3ee" selected>シアン (#22d3ee)</option>
@@ -880,12 +998,12 @@
       <!-- タブ4: OBS・オーバーレイ -->
       <div class="cfg-pane" id="tab-obs">
         <div class="setting-box">
-          <h4>🎥 OBS WebSocket / 接続設定</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /></svg> OBS WebSocket / 接続設定</h4>
           <div class="setting-row"><span>接続状態</span><span id="cfgConnStateLine" style="color:#94a3b8;">未接続</span></div>
           <div class="setting-row"><span>ホストアドレス</span><input type="text" id="cfgObsHost" value="127.0.0.1" style="width:120px;" /></div>
           <div class="setting-row"><span>ポート番号</span><input type="number" id="cfgObsPort" value="4455" style="width:80px;" /></div>
           <div class="setting-row"><span>パスワード</span><input type="password" id="cfgObsPass" placeholder="任意" style="width:120px;" /></div>
-          <div class="setting-row"><span>ブラウザソースURL</span><button type="button" class="btn-sm" id="btnCopyObsUrl">📋 URLコピー</button></div>
+          <div class="setting-row"><span>ブラウザソースURL</span><button type="button" class="btn-sm" id="btnCopyObsUrl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg> URLコピー</button></div>
           <div class="setting-row"><span>起動時に自動で接続</span><input type="checkbox" id="cfgAutoConnect" checked /></div>
           <div class="setting-row"><span>YouTube APIキー</span><input type="password" id="cfgYtApiKey" placeholder="本物のYTチャット用（任意）" style="width:180px;" /></div>
           <div class="setting-row"><span>Twitch Client ID</span><input type="text" id="cfgTwitchClientId" placeholder="配信開始時刻の取得用（任意）" style="width:180px;" /></div>
@@ -893,7 +1011,7 @@
           <div class="setting-row"><span style="font-size:11px; color:var(--text-2);">Twitchはログイン不要でそのままつながります。YouTubeの本物のチャットにはGoogle Cloudの無料APIキーが必要です。Twitchの配信開始時刻にはClient IDとトークンが必要です（Twitch開発者コンソールで無料発行）。なくてもチャットは流れますが、タイマーは接続してからの時間になります。OBSは「ツール → WebSocketサーバー設定」で有効化してください。</span></div>
         </div>
         <div class="setting-box">
-          <h4>📝 オーバーレイ・コメント文字詳細表示</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg> オーバーレイ・コメント文字詳細表示</h4>
           
           <div class="setting-row"><span>配信元バッジ（YT / TW）表示</span><input type="checkbox" id="cfgShowPlatBadge" checked /></div>
           <div class="setting-row"><span>表示対象プラットフォーム</span>
@@ -912,12 +1030,12 @@
           <div class="setting-row"><span>最大表示行数</span><input type="number" id="cfgChatMaxLines" min="1" max="20" value="5" style="width:70px;" /></div>
         </div>
         <div class="setting-box full-span">
-          <h4>🎨 コメント表示テーマ</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></svg> コメント表示テーマ</h4>
           <div class="setting-row"><span>テーマ</span>
             <select id="cfgThemeSelect" style="width:200px;"></select>
-            <button type="button" class="btn-sm" id="btnThemeImport">📥 テンプレートzipを取り込む</button>
+            <button type="button" class="btn-sm" id="btnThemeImport"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg> テンプレートzipを取り込む</button>
             <input type="file" id="themeZipInput" accept=".zip" style="display:none;" />
-            <button type="button" class="btn-sm" id="btnThemeDelete">🗑 削除</button>
+            <button type="button" class="btn-sm" id="btnThemeDelete"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg> 削除</button>
           </div>
           <div class="setting-row"><span style="font-size:11px; color:var(--text-2);">カスタムテンプレートzip（index.html + template.json + 素材）をそのまま取り込めます。コメントを受け取るテンプレートに対応しています。取り込んだテーマはコメント別窓（OBS取り込み用）と下のプレビューに表示されます。テンプレートの利用条件は各テンプレートの配布元の規約に従ってください。</span></div>
           <div style="margin-top:8px;">
@@ -930,7 +1048,7 @@
       <!-- タブ5: キー・演出トリガー -->
       <div class="cfg-pane" id="tab-hotkeys">
         <div class="setting-box full-span">
-          <h4>⌨️ 1〜4キー マーカーショートカット割り当て（入力欄フォーカス中は誤爆防止のため無効）</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" /></svg> 1〜4キー マーカーショートカット割り当て（入力欄フォーカス中は誤爆防止のため無効）</h4>
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:6px;">
             <div class="setting-row"><span><span class="kbd-key">1</span> キーラベル</span><input id="hkLabel1" style="width:180px;" value="盛り上がりピーク" /></div>
             <div class="setting-row"><span><span class="kbd-key">2</span> キーラベル</span><input id="hkLabel2" style="width:180px;" value="神プレイ・見どころ" /></div>
@@ -939,25 +1057,25 @@
           </div>
         </div>
         <div class="setting-box full-span">
-          <h4>✨ キーワード連動コメント演出</h4>
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></svg> キーワード連動コメント演出</h4>
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
             <div class="setting-row"><span>演出エフェクト有効化</span><input type="checkbox" id="cfgFx" checked /></div>
             <div class="setting-row"><span>演出表示時間 (ミリ秒)</span><input type="number" id="cfgFxDur" min="500" max="5000" value="1800" style="width:80px;" /></div>
             <div class="setting-row"><span>トリガーワード</span><input type="text" id="cfgKeywords" style="width:180px;" value="草,神,ナイス,888" /></div>
-            <div class="setting-row"><span>テスト発火</span><button type="button" class="btn-sm accent" id="btnTestFx">✨ 演出テスト</button></div>
+            <div class="setting-row"><span>テスト発火</span><button type="button" class="btn-sm accent" id="btnTestFx"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></svg> 演出テスト</button></div>
           </div>
         </div>
       </div>
 
       <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:12px;">
         <div style="display:flex; gap:8px;">
-          <button type="button" class="btn-sm danger" id="btnDisconnect">🔌 接続先を変更</button>
-          <button type="button" class="btn-sm" id="btnResetPrefs">↺ 初期設定に戻す</button>
+          <button type="button" class="btn-sm danger" id="btnDisconnect"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5" /> <path d="M15 8V2" /> <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z" /> <path d="M9 8V2" /></svg> 接続先を変更</button>
+          <button type="button" class="btn-sm" id="btnResetPrefs"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> 初期設定に戻す</button>
         </div>
-        <button type="button" class="btn-sm accent" id="btnSaveSettings">✔ すべての設定を保存して適用</button>
+        <button type="button" class="btn-sm accent" id="btnSaveSettings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> すべての設定を保存して適用</button>
       </div>
       <!-- 応援リンク（v2.0.8 material）：設定モーダルの一番下に小さく表示 -->
-      <div id="spDonateLine" style="margin-top:10px; text-align:center; font-size:11px; color:var(--text-2);">気に入ったら <a href="https://ofuse.me/491239b5" target="_blank" rel="noopener">☕ StreamPulseを応援する</a></div>
+      <div id="spDonateLine" style="margin-top:10px; text-align:center; font-size:11px; color:var(--text-2);">気に入ったら <a href="https://ofuse.me/491239b5" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2" /> <path d="M14 2v2" /> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /> <path d="M6 2v2" /></svg> StreamPulseを応援する</a></div>
     </div>
   </div>
 
@@ -967,39 +1085,39 @@
   <nav class="app-menubar" id="appMenubar">
     <div class="menu-item" data-menu="file">File
       <div class="menu-dropdown">
-        <button type="button" class="menu-action" id="menuConnect"><span>🔌 配信接続セットアップ...</span></button>
-        <button type="button" class="menu-action" id="menuExportChapters"><span>📥 チャプター情報エクスポート</span><span class="shortcut">Ctrl+E</span></button>
-        <button type="button" class="menu-action" id="menuExportSettings"><span>💾 設定プロファイル書き出し</span></button>
-        <button type="button" class="menu-action" id="menuImportSettings"><span>📂 設定プロファイル読込</span></button>
+        <button type="button" class="menu-action" id="menuConnect"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5" /> <path d="M15 8V2" /> <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z" /> <path d="M9 8V2" /></svg> 配信接続セットアップ...</span></button>
+        <button type="button" class="menu-action" id="menuExportChapters"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg> チャプター情報エクスポート</span><span class="shortcut">Ctrl+E</span></button>
+        <button type="button" class="menu-action" id="menuExportSettings"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></svg> 設定プロファイル書き出し</span></button>
+        <button type="button" class="menu-action" id="menuImportSettings"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></svg> 設定プロファイル読込</span></button>
         <div class="menu-sep"></div>
-        <button type="button" class="menu-action open-settings" data-tab="tab-general"><span>⚙️ 環境設定 (Settings)...</span><span class="shortcut">Ctrl+,</span></button>
+        <button type="button" class="menu-action open-settings" data-tab="tab-general"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></svg> 環境設定 (Settings)...</span><span class="shortcut">Ctrl+,</span></button>
       </div>
     </div>
     <div class="menu-item" data-menu="edit">Edit
       <div class="menu-dropdown">
-        <button type="button" class="menu-action" id="menuAddMarker"><span>🔖 手動クリップマーカー追加</span><span class="shortcut">M</span></button>
-        <button type="button" class="menu-action" id="menuClearChapters"><span>🗑️ チャプター履歴をクリア</span></button>
+        <button type="button" class="menu-action" id="menuAddMarker"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></svg> 手動クリップマーカー追加</span><span class="shortcut">M</span></button>
+        <button type="button" class="menu-action" id="menuClearChapters"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg> チャプター履歴をクリア</span></button>
         <div class="menu-sep"></div>
-        <button type="button" class="menu-action open-settings" data-tab="tab-hotkeys"><span>⌨️ ホットキー・ラベル編集...</span></button>
-        <button type="button" class="menu-action open-settings" data-tab="tab-fx"><span>✨ 演出・トリガーワード編集...</span></button>
+        <button type="button" class="menu-action open-settings" data-tab="tab-hotkeys"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" /></svg> ホットキー・ラベル編集...</span></button>
+        <button type="button" class="menu-action open-settings" data-tab="tab-fx"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></svg> 演出・トリガーワード編集...</span></button>
       </div>
     </div>
     <div class="menu-item" data-menu="view">View
       <div class="menu-dropdown">
-        <button type="button" class="menu-action" id="menuToggleMini"><span>🗕 ミニ画面モード切替 (Mini Mode)</span><span class="shortcut">Alt+M</span></button>
-        <button type="button" class="menu-action" id="menuToggleObsText"><span>📝 OBS文字のみプレビュー切替</span></button>
+        <button type="button" class="menu-action" id="menuToggleMini"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 10 7-7" /> <path d="M20 10h-6V4" /> <path d="m3 21 7-7" /> <path d="M4 14h6v6" /></svg> ミニ画面モード切替 (Mini Mode)</span><span class="shortcut">Alt+M</span></button>
+        <button type="button" class="menu-action" id="menuToggleObsText"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16" /> <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /> <path d="M9 20h6" /></svg> OBS文字のみプレビュー切替</span></button>
         <div class="menu-sep"></div>
-        <button type="button" class="menu-action open-settings" data-tab="tab-layout"><span>📐 画面配置・パネル表示設定...</span></button>
-        <button type="button" class="menu-action open-settings" data-tab="tab-obs"><span>🎥 OBS・オーバーレイ見た目設定...</span></button>
+        <button type="button" class="menu-action open-settings" data-tab="tab-layout"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="7" x="3" y="3" rx="1" /> <rect width="9" height="7" x="3" y="14" rx="1" /> <rect width="5" height="7" x="16" y="14" rx="1" /></svg> 画面配置・パネル表示設定...</span></button>
+        <button type="button" class="menu-action open-settings" data-tab="tab-obs"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /></svg> OBS・オーバーレイ見た目設定...</span></button>
       </div>
     </div>
     <div class="menu-item" data-menu="settings">Settings
       <div class="menu-dropdown">
-        <button type="button" class="menu-action open-settings" data-tab="tab-general"><span>⚙️ 全般・検知・翻訳詳細設定</span><span class="shortcut">Ctrl+,</span></button>
-        <button type="button" class="menu-action open-settings" data-tab="tab-audio"><span>🔊 通知音（SE）・音声詳細設定</span></button>
-        <button type="button" class="menu-action open-settings" data-tab="tab-layout"><span>📐 画面配置・パネル・テーマ設定</span></button>
-        <button type="button" class="menu-action open-settings" data-tab="tab-obs"><span>🎥 OBS・オーバーレイ・文字表示設定</span></button>
-        <button type="button" class="menu-action open-settings" data-tab="tab-hotkeys"><span>⌨️ キー割り当て・演出トリガー設定</span></button>
+        <button type="button" class="menu-action open-settings" data-tab="tab-general"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></svg> 全般・検知・翻訳詳細設定</span><span class="shortcut">Ctrl+,</span></button>
+        <button type="button" class="menu-action open-settings" data-tab="tab-audio"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg> 通知音（SE）・音声詳細設定</span></button>
+        <button type="button" class="menu-action open-settings" data-tab="tab-layout"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="7" x="3" y="3" rx="1" /> <rect width="9" height="7" x="3" y="14" rx="1" /> <rect width="5" height="7" x="16" y="14" rx="1" /></svg> 画面配置・パネル・テーマ設定</span></button>
+        <button type="button" class="menu-action open-settings" data-tab="tab-obs"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /></svg> OBS・オーバーレイ・文字表示設定</span></button>
+        <button type="button" class="menu-action open-settings" data-tab="tab-hotkeys"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" /></svg> キー割り当て・演出トリガー設定</span></button>
       </div>
     </div>
   </nav>
@@ -1029,7 +1147,7 @@
             <div class="card-sub">ライブチャットの盛り上がりをリアルタイム検知 <span id="spMoodLabel" style="color:var(--text-2);">😐 ムード: まだデータなし</span></div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="btn-sm accent" id="btnAutoMark">🔔 盛り上がり自動マーク</button>
+            <button class="btn-sm accent" id="btnAutoMark"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg> 盛り上がり自動マーク</button>
             <button class="btn-sm accent" id="btnManualMark">＋ クリップマーカー</button>
           </div>
         </div>
@@ -1051,9 +1169,9 @@
 
       <section class="card">
         <div class="card-header">
-          <div class="card-title">❐ 最前面プレビュー (Mini Overlay)</div>
+          <div class="card-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4" /> <rect width="10" height="7" x="12" y="13" rx="2" /></svg> 最前面プレビュー (Mini Overlay)</div>
           <div style="display:flex; gap:6px; align-items:center;">
-            <button type="button" class="btn-sm" id="btnObsTextOnly" title="ステータス表示やテストボタンを隠してコメント文字のみにします">📝 文字のみ</button>
+            <button type="button" class="btn-sm" id="btnObsTextOnly" title="ステータス表示やテストボタンを隠してコメント文字のみにします"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16" /> <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /> <path d="M9 20h6" /></svg> 文字のみ</button>
             
           </div>
         </div>
@@ -1061,8 +1179,8 @@
           <div class="ov-top">
             <div class="ov-pill"><span style="color:#34d399;">●</span> 透過オーバーレイ稼働中</div>
             <div class="ov-tools">
-              <span title="演出テスト" onclick="triggerCommentFx('ナイスプレイ！！')">✨</span>
-              <span title="SEテスト" onclick="playChime()">🔔</span>
+              <span title="演出テスト" onclick="triggerCommentFx('ナイスプレイ！！')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></svg></span>
+              <span title="SEテスト" onclick="playChime()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg></span>
               
             </div>
           </div>
@@ -1079,7 +1197,7 @@
       <section class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">🔖 チャプター・マーカー自動生成 (Auto-Chaptering)</div>
+            <div class="card-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></svg> チャプター・マーカー自動生成 (Auto-Chaptering)</div>
             <div class="card-sub">チャプター・マーカーのハイライトを記録します <span id="spClipCount" style="color:var(--text-2);"></span></div>
           </div>
         </div>
@@ -1094,13 +1212,13 @@
             </tbody>
           </table>
         </div>
-        <button class="btn-full" id="btnExport">📥 チャプター情報エクスポート</button>
+        <button class="btn-full" id="btnExport"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg> チャプター情報エクスポート</button>
       </section>
 
       <section class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">💬 質問拾い上げキュー (Question Queue)</div>
+            <div class="card-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg> 質問拾い上げキュー (Question Queue)</div>
             <div class="card-sub">配信チャットから質問コメントを自動抽出します</div>
           </div>
         </div>
@@ -1125,7 +1243,7 @@
       <section class="card" id="radarCard">
         <div class="card-header">
           <div>
-            <div class="card-title">👥 初見・常連レーダー (Viewer Radar)</div>
+            <div class="card-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg> 初見・常連レーダー (Viewer Radar)</div>
             <div class="card-sub">視聴者の来訪を記録し、常連・久しぶり・初見を区別します <span id="spRadarSummary" style="color:var(--text-2);"></span></div>
           </div>
           <div style="display:flex; gap:6px;">
@@ -1144,23 +1262,23 @@
       <section class="card" id="reportCard">
         <div class="card-header">
           <div>
-            <div class="card-title">📊 配信レポート (Stream Report)</div>
+            <div class="card-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></svg> 配信レポート (Stream Report)</div>
             <div class="card-sub">配信の振り返り・見どころ・参加者を自動でまとめます</div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="btn-sm accent" id="btnShowReport">📊 レポートを表示</button>
-            <button class="btn-sm" id="btnCopyReport">📋 コピー</button>
-            <button class="btn-sm" id="btnExportReport">📥 保存</button>
- <button class="btn-sm" id="btnExportReportXlsx">📊 Excelで保存</button>
+            <button class="btn-sm accent" id="btnShowReport"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></svg> レポートを表示</button>
+            <button class="btn-sm" id="btnCopyReport"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg> コピー</button>
+            <button class="btn-sm" id="btnExportReport"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg> 保存</button>
+ <button class="btn-sm" id="btnExportReportXlsx"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></svg> Excelで保存</button>
           </div>
         </div>
         <div class="report-body" id="reportBody">
           <p style="color:var(--text-2);">まだレポートがありません。配信を開始すると、チャット数・参加者・マーカー・投げ銭を集計します。「レポートを表示」でいつでも確認できます。</p>
         </div>
         <div class="review-import" style="padding:12px 16px;border-top:1px solid var(--border);">
-          <strong>📥 過去配信の振り返り</strong>
+          <strong><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg> 過去配信の振り返り</strong>
           <p style="color:var(--text-2);margin:4px 0 8px;">配信後に取得したチャットJSONを取り込むと、盛り上がりピーク・質問・活発な視聴者を分析します。対応：chat-downloader の chat.json、TwitchDownloader の chat.json（自分の配信のみ）。</p>
-          <label class="btn-sm" style="cursor:pointer;">📂 chat.json を選択
+          <label class="btn-sm" style="cursor:pointer;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></svg> chat.json を選択
             <input type="file" id="spReviewFileInput" accept=".json,application/json" style="display:none;" />
           </label>
           <div id="spReviewImportResult" style="margin-top:10px;"></div>
@@ -1170,7 +1288,7 @@
       <section class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">💡 配信のコツ</div>
+            <div class="card-title"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></svg> 配信のコツ</div>
             <div class="card-sub">StreamPulseが拾ったヒントをここに表示します</div>
           </div>
         </div>
@@ -1183,7 +1301,7 @@
 
     <div class="row-bot" style="grid-template-columns: 1fr;">
       <div class="b-card">
-        <span>💬 コメント同期・翻訳・OBS</span>
+        <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg> コメント同期・翻訳・OBS</span>
         <span style="color:#34d399; font-size:12px;">● 正常稼働中</span>
       </div>
     </div>
@@ -1225,7 +1343,7 @@
         const slider = document.getElementById("sensitivitySlider");
         if (slider) {
           slider.value = String(clamped);
-          slider.style.background = "linear-gradient(90deg, #3b82f6 0%, #a855f7 " + clamped + "%, #2b303c " + clamped + "%)";
+          if (window.spPaintRangeFill) window.spPaintRangeFill(slider);
         }
         const label = document.getElementById("sensitivityText");
         if (label) label.textContent = "感度: " + clamped + "%";
@@ -1234,6 +1352,26 @@
     window.spChatMaxLines = spChatMaxLines;
     window.spFxDur = spFxDur;
     window.spApplySensDefault = spApplySensDefault;
+    // スライダーの塗りつぶしを値に連動させる (2026-12-03: 固定72%の塗りがつまみ位置とずれていた)
+    function spPaintRangeFill(el) {
+      try {
+        if (!el) return;
+        var min = Number(el.min || 0), max = Number(el.max || 100), v = Number(el.value);
+        if (!isFinite(min) || !isFinite(max) || !isFinite(v) || max <= min) return;
+        var pct = Math.max(0, Math.min(100, ((v - min) / (max - min)) * 100));
+        el.style.setProperty("--fill", pct + "%");
+      } catch (e) {}
+    }
+    function spPaintAllRangeFills() {
+      try { document.querySelectorAll('input[type="range"]').forEach(spPaintRangeFill); } catch (e) {}
+    }
+    window.spPaintRangeFill = spPaintRangeFill;
+    window.spPaintAllRangeFills = spPaintAllRangeFills;
+    document.addEventListener("input", function (e) {
+      if (e.target && e.target.matches && e.target.matches('input[type="range"]')) spPaintRangeFill(e.target);
+    });
+    spPaintAllRangeFills();
+    setTimeout(function () { try { spPaintAllRangeFills(); } catch (e) {} }, 100);
     function playChime() {
       try {
         const tone = document.getElementById("cfgSeTone")?.value || "chime";
@@ -1422,7 +1560,7 @@
     slider.addEventListener("input", (e) => {
       sensitivity = Number(e.target.value);
       sensitivityText.textContent = `感度: ${sensitivity}%`;
-      slider.style.background = `linear-gradient(90deg, #3b82f6 0%, #a855f7 ${sensitivity}%, #2b303c ${sensitivity}%)`;
+      if (window.spPaintRangeFill) window.spPaintRangeFill(slider);
     });
 
     function drawWave() {
@@ -2031,7 +2169,7 @@
       const blob = new Blob([data], { type: "application/json;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "StreamPulse_Settings.json";
+      a.download = spBackupExportFilename();
       a.click();
       showToast("💾 設定プロファイルを書き出しました");
     });
@@ -2044,19 +2182,87 @@
         const file = e.target.files?.[0];
         if (!file) return;
         const r = new FileReader();
-        r.onload = () => {
-          try {
-            localStorage.setItem(STORAGE_KEY, r.result);
-            if (typeof loadPrefsFromStorage === "function") loadPrefsFromStorage();
-            applyDetailedVisuals();
-            showToast("📂 設定プロファイルを読み込みました");
-          } catch(err) {
-            showToast("⚠️ 設定ファイルの読み込みに失敗しました");
-          }
-        };
+        r.onload = () => spImportSettingsBackupText(r.result, "📂 設定プロファイルを読み込みました");
+        r.onerror = () => showToast("⚠️ 設定ファイルが読み取れませんでした");
         r.readAsText(file);
       };
       inp.click();
+    });
+
+    // 設定のバックアップ（v2.0.9 material）：一般タブのバックアップボックス用
+    // 既知のキーは collectPrefs() が返すキー集合で判断する（TTS・読み替え表など
+    // ラッパーで追加されたキーも含む）。視聴者データやテーマは含まない。
+    function spBackupKnownKeys() {
+      try {
+        if (typeof collectPrefs !== "function") return [];
+        return Object.keys(collectPrefs());
+      } catch (e) { return []; }
+    }
+    function spValidateSettingsBackup(obj) {
+      if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+      const known = new Set(spBackupKnownKeys());
+      const clean = {};
+      Object.keys(obj).forEach((k) => { if (known.has(k)) clean[k] = obj[k]; });
+      if (Object.keys(clean).length === 0) return null;
+      return clean;
+    }
+    function spImportSettingsBackupText(text, okMsg) {
+      let parsed;
+      try { parsed = JSON.parse(text); } catch (e) {
+        showToast("⚠️ 設定ファイルが読み取れませんでした（JSONではありません）");
+        return false;
+      }
+      const clean = spValidateSettingsBackup(parsed);
+      if (!clean) {
+        showToast("⚠️ 設定ファイルの内容が正しくありません");
+        return false;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+      } catch (e) {
+        showToast("⚠️ 設定の保存に失敗しました");
+        return false;
+      }
+      if (typeof loadPrefsFromStorage === "function") loadPrefsFromStorage();
+      if (typeof applyDetailedVisuals === "function") applyDetailedVisuals();
+      showToast(okMsg || "📂 設定のバックアップを復元しました");
+      return true;
+    }
+    // 設定JSONの書き出しファイル名（メニュー書き出しとバックアップで共通）：
+    // streampulse-settings-YYYYMMDD.json（ローカルの日付）
+    function spBackupExportFilename() {
+      const d = new Date();
+      const ymd = d.getFullYear()
+        + String(d.getMonth() + 1).padStart(2, "0")
+        + String(d.getDate()).padStart(2, "0");
+      return "streampulse-settings-" + ymd + ".json";
+    }
+    function spExportSettingsBackup() {
+      if (typeof collectPrefs !== "function") return;
+      const data = JSON.stringify(collectPrefs(), null, 2);
+      const blob = new Blob([data], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = spBackupExportFilename();
+      a.click();
+      showToast("💾 設定のバックアップを保存しました");
+    }
+    window.spValidateSettingsBackup = spValidateSettingsBackup;
+    window.spImportSettingsBackupText = spImportSettingsBackupText;
+    window.spExportSettingsBackup = spExportSettingsBackup;
+    window.spBackupExportFilename = spBackupExportFilename;
+    document.getElementById("btnBackupExport")?.addEventListener("click", spExportSettingsBackup);
+    document.getElementById("btnBackupImport")?.addEventListener("click", () => {
+      document.getElementById("cfgBackupFile")?.click();
+    });
+    document.getElementById("cfgBackupFile")?.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => spImportSettingsBackupText(r.result);
+      r.onerror = () => showToast("⚠️ 設定ファイルが読み取れませんでした");
+      r.readAsText(file);
     });
 
     document.getElementById("btnResetPrefs")?.addEventListener("click", () => {
@@ -2310,7 +2516,7 @@
       <div class="mini-bar-actions">
         <button type="button" class="mini-btn" id="popTextOnly">📝 文字のみ</button>
         <button type="button" class="mini-btn" id="popFxTest">✨</button>
-        <button type="button" class="mini-btn" id="popClose">✕</button>
+        <button type="button" class="mini-btn" id="popClose" aria-label="閉じる"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
     </div>
     <div class="mini-feed" id="miniChatFeed"></div>
@@ -3404,6 +3610,10 @@
         el.style.flex = "";
         applyCardTransform(el, 0, 0);
       });
+      document.querySelectorAll("main > .row-top, main > .row-mid, main > .row-bot").forEach(el => {
+        el.style.height = "";
+        el.style.flex = "";
+      });
       saveFreeLayoutState();
       if (typeof resizeCanvas === "function") setTimeout(resizeCanvas, 30);
       if (typeof showToast === "function") showToast("↺ 画面配置を初期状態に戻しました");
@@ -3443,9 +3653,14 @@
             flex: el.style.flex || ""
           });
         });
+        const rows = [];
+        document.querySelectorAll("main > .row-top, main > .row-mid, main > .row-bot").forEach((el, idx) => {
+          rows.push({ idx: idx, height: el.style.height || "", flex: el.style.flex || "" });
+        });
         localStorage.setItem(FREE_LAYOUT_KEY, JSON.stringify({
           locked: isLayoutLocked,
-          cards: cards
+          cards: cards,
+          rows: rows
         }));
       } catch (e) {}
     }
@@ -3467,6 +3682,16 @@
             }
             if (item.flex) el.style.flex = item.flex;
             applyCardTransform(el, item.freeX || 0, item.freeY || 0);
+          });
+        }
+
+        if (Array.isArray(data.rows)) {
+          const rowEls = document.querySelectorAll("main > .row-top, main > .row-mid, main > .row-bot");
+          data.rows.forEach(item => {
+            const el = rowEls[item.idx];
+            if (!el) return;
+            if (item.height) el.style.height = item.height;
+            if (item.flex) el.style.flex = item.flex;
           });
         }
 
@@ -3506,6 +3731,27 @@
       saveFreeLayoutState();
     }
 
+    // カードを広げたとき、行がカードより短いままだと下の行に重なるため、行も伸ばす
+    // 共有配分（layout-wide等）の行では、対象行だけ flex:none にすると残りの行が
+    // 縮んで対象カードの上端が動いてしまうため、他の行を現在の高さで固定してから伸ばす
+    function growRowForCard(card, newH) {
+      var row = card && card.parentElement;
+      if (!row || !row.classList) return;
+      if (!row.classList.contains("row-top") && !row.classList.contains("row-mid") && !row.classList.contains("row-bot")) return;
+      var rowH = row.getBoundingClientRect().height;
+      if (newH > rowH) {
+        document.querySelectorAll("main > .row-top, main > .row-mid, main > .row-bot").forEach(function(el) {
+          if (el === row) return;
+          if (el.style.height) return;
+          var h = Math.round(el.getBoundingClientRect().height);
+          el.style.flex = "none";
+          el.style.height = h + "px";
+        });
+        row.style.flex = "none";
+        row.style.height = Math.round(newH) + "px";
+      }
+    }
+
     function attachResizeHandle(card) {
       if (!card || card.querySelector(".sp-resize-handle")) return;
       const handle = document.createElement("div");
@@ -3532,6 +3778,7 @@
           card.style.width = `${newW}px`;
           card.style.height = `${newH}px`;
           card.style.minHeight = `${newH}px`;
+          growRowForCard(card, newH);
           if (typeof resizeCanvas === "function") resizeCanvas();
         }
 
@@ -5721,6 +5968,77 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
       if (t.length > 120) t = t.slice(0, 120);
       return t;
     }
+    const SP_TTS_REPL_MAX = 50;
+    // 読み替え表（設定タブ2のTTSボックスで登録。対象→読みのペア）。
+    // 読み上げテキストだけに適用し、画面表示のチャット本文は変えない。
+    // 長い対象から先に置換する（部分一致の誤置換を防ぐ）。空の対象・空の読みの行は無視する。
+    function spTtsCollectReplacements() {
+      const list = spTtsGet("ttsReplacementsList");
+      const out = [];
+      if (!list) return out;
+      list.querySelectorAll(".tts-repl-row").forEach((row) => {
+        const from = (row.querySelector(".tts-repl-from")?.value || "").trim();
+        const to = (row.querySelector(".tts-repl-to")?.value || "").trim();
+        if (from && to) out.push({ from: from, to: to });
+      });
+      return out;
+    }
+    function spTtsApplyReplacements(text) {
+      let t = String(text || "");
+      if (!t) return t;
+      const reps = spTtsCollectReplacements().slice().sort((a, b) => b.from.length - a.from.length);
+      reps.forEach((r) => {
+        if (t.indexOf(r.from) !== -1) t = t.split(r.from).join(r.to);
+      });
+      return t;
+    }
+    function spTtsRefreshReplacementAddBtn() {
+      const list = spTtsGet("ttsReplacementsList");
+      const btn = spTtsGet("btnTtsAddReplacement");
+      if (!list || !btn) return;
+      btn.disabled = list.querySelectorAll(".tts-repl-row").length >= SP_TTS_REPL_MAX;
+    }
+    function spTtsAddReplacementRow(from, to) {
+      const list = spTtsGet("ttsReplacementsList");
+      if (!list) return null;
+      const row = document.createElement("div");
+      row.className = "tts-repl-row";
+      row.style.cssText = "display:flex;gap:6px;margin-bottom:6px;align-items:center;";
+      const fromEl = document.createElement("input");
+      fromEl.type = "text";
+      fromEl.className = "tts-repl-from";
+      fromEl.placeholder = "対象（例：StreamPulse）";
+      fromEl.style.cssText = "flex:1;min-width:0;";
+      fromEl.value = from || "";
+      const toEl = document.createElement("input");
+      toEl.type = "text";
+      toEl.className = "tts-repl-to";
+      toEl.placeholder = "読み（例：すとりーむぱるす）";
+      toEl.style.cssText = "flex:1;min-width:0;";
+      toEl.value = to || "";
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn-sm tts-repl-del";
+      del.setAttribute("aria-label", "この行を削除");
+      del.textContent = "✕";
+      row.appendChild(fromEl);
+      row.appendChild(toEl);
+      row.appendChild(del);
+      list.appendChild(row);
+      spTtsRefreshReplacementAddBtn();
+      return row;
+    }
+    function spTtsRenderReplacements(saved) {
+      const list = spTtsGet("ttsReplacementsList");
+      if (!list) return;
+      list.innerHTML = "";
+      const items = Array.isArray(saved) ? saved : [];
+      items.forEach((r) => {
+        if (r && typeof r.from === "string" && typeof r.to === "string" && r.from.trim() && r.to.trim()) spTtsAddReplacementRow(r.from.trim(), r.to.trim());
+      });
+      if (!list.querySelectorAll(".tts-repl-row").length) spTtsAddReplacementRow("", "");
+      spTtsRefreshReplacementAddBtn();
+    }
     function spTtsShouldRead(kind) {
       const mode = spTtsCfg().mode;
       if (mode === "question") return kind === "question";
@@ -5763,6 +6081,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
       return { signal: c.signal, done: () => clearTimeout(t) };
     }
     async function spTtsSpeakItem(text) {
+      // 読み替え表は3エンジン共通の入口（エンジン分岐の前）で適用する
+      text = spTtsApplyReplacements(text);
       const cfg = spTtsCfg();
       if (cfg.engine === "assistantseika") {
         try {
@@ -6044,6 +6364,21 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
       if (rateEl) rateEl.addEventListener("input", () => { const s = spTtsGet("cfgTtsRateVal"); if (s) s.textContent = Number(rateEl.value).toFixed(1); });
       const volEl = spTtsGet("cfgTtsVolume");
       if (volEl) volEl.addEventListener("input", () => { const s = spTtsGet("cfgTtsVolumeVal"); if (s) s.textContent = volEl.value; });
+      const addReplBtn = spTtsGet("btnTtsAddReplacement");
+      if (addReplBtn) addReplBtn.addEventListener("click", () => {
+        const list = spTtsGet("ttsReplacementsList");
+        if (list && list.querySelectorAll(".tts-repl-row").length >= SP_TTS_REPL_MAX) {
+          if (typeof showToast === "function") showToast("読み替え表は最大50件までです");
+          return;
+        }
+        spTtsAddReplacementRow("", "");
+      });
+      const replList = spTtsGet("ttsReplacementsList");
+      if (replList) replList.addEventListener("click", (e) => {
+        const del = e.target && e.target.closest ? e.target.closest(".tts-repl-del") : null;
+        if (del && del.closest(".tts-repl-row")) { del.closest(".tts-repl-row").remove(); spTtsRefreshReplacementAddBtn(); }
+      });
+      spTtsRefreshReplacementAddBtn();
       const testBtn = spTtsGet("btnTtsTest");
       if (testBtn) testBtn.addEventListener("click", spTtsTest);
       const checkBtn = spTtsGet("btnTtsCheckVoicevox");
@@ -6068,6 +6403,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
     window.spTtsCheckSeika = spTtsCheckSeika;
     window.spTtsRefreshVoices = spTtsRefreshVoices;
     window.spTtsRefreshEngineRows = spTtsRefreshEngineRows;
+    window.spTtsApplyReplacements = spTtsApplyReplacements;
+    window.spTtsCollectReplacements = spTtsCollectReplacements;
+    window.spTtsRenderReplacements = spTtsRenderReplacements;
     window.spTtsApplySavedVoice = spTtsApplySavedVoice;
     window.spTtsState = function () { return { queue: spTtsQueue.length, speaking: spTtsSpeaking, voicevoxOk: spTtsVoicevoxOk, seikaOk: spTtsSeikaOk, speakers: spTtsVoicevoxSpeakers.length }; };
     spTtsInit();
@@ -6102,7 +6440,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
         <div class="sp-silence-actions">
           <button type="button" class="btn-sm" id="spSilenceNext">🔄 別の話題</button>
           <button type="button" class="btn-sm" id="spSilenceCopy">📋 コピー</button>
-          <button type="button" class="btn-sm" id="spSilenceClose">✕ 閉じる</button>
+          <button type="button" class="btn-sm" id="spSilenceClose"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> 閉じる</button>
         </div>`;
       box.prepend(el);
       try { if (typeof window.spPlaySilenceSound === "function") window.spPlaySilenceSound(); } catch (e) {}
@@ -6681,6 +7019,7 @@ window.spBuildReportData = spBuildReportData;
         base.ttsVoicevoxUrl = document.getElementById("cfgTtsVoicevoxUrl")?.value || "http://localhost:50021";
         base.ttsSeikaUrl = document.getElementById("cfgTtsSeikaUrl")?.value || "http://localhost:7180";
         base.ttsSeikaCid = document.getElementById("cfgTtsSeikaCid")?.value || "";
+        base.ttsReplacements = (typeof window.spTtsCollectReplacements === "function") ? window.spTtsCollectReplacements() : [];
         return base;
       };
     }
@@ -6720,11 +7059,13 @@ window.spBuildReportData = spBuildReportData;
           if (typeof p.ttsVoicevoxUrl === "string" && document.getElementById("cfgTtsVoicevoxUrl")) document.getElementById("cfgTtsVoicevoxUrl").value = p.ttsVoicevoxUrl;
           if (typeof p.ttsSeikaUrl === "string" && document.getElementById("cfgTtsSeikaUrl")) document.getElementById("cfgTtsSeikaUrl").value = p.ttsSeikaUrl;
           if (typeof p.ttsSeikaCid === "string" && document.getElementById("cfgTtsSeikaCid")) document.getElementById("cfgTtsSeikaCid").value = p.ttsSeikaCid;
+          if (Array.isArray(p.ttsReplacements) && typeof window.spTtsRenderReplacements === "function") window.spTtsRenderReplacements(p.ttsReplacements);
           if (typeof p.ttsVoice === "string" && typeof window.spTtsApplySavedVoice === "function") window.spTtsApplySavedVoice(p.ttsVoice);
           if (typeof window.spTtsRefreshEngineRows === "function") window.spTtsRefreshEngineRows();
           if (document.getElementById("cfgTtsRate")) { const _rv = document.getElementById("cfgTtsRateVal"); if (_rv) _rv.textContent = Number(document.getElementById("cfgTtsRate").value).toFixed(1); }
           if (document.getElementById("cfgTtsVolume")) { const _vv = document.getElementById("cfgTtsVolumeVal"); if (_vv) _vv.textContent = document.getElementById("cfgTtsVolume").value; }
           if (typeof window.spApplySensDefault === "function") window.spApplySensDefault();
+          if (typeof window.spPaintAllRangeFills === "function") window.spPaintAllRangeFills();
         } catch (e) {}
       };
       loadPrefsFromStorage();
